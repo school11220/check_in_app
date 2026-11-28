@@ -28,8 +28,8 @@ export async function settleCapturedPayment(payment: GatewayPayment, order: Gate
   const amount = validateCapturedPayment(payment, order);
   return prisma.$transaction(async tx => {
     // Serialize replays across instances and lock tickets against order replacement.
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`payment:${payment.id}`}))`;
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`order:${order.id}`}))`;
+    await tx.$queryRaw`SELECT true AS locked FROM pg_advisory_xact_lock(hashtext(${`payment:${payment.id}`}))`;
+    await tx.$queryRaw`SELECT true AS locked FROM pg_advisory_xact_lock(hashtext(${`order:${order.id}`}))`;
     await tx.$queryRaw`SELECT "id" FROM "Ticket" WHERE "razorpayOrderId" = ${order.id} ORDER BY "id" FOR UPDATE`;
     const tickets = await tx.ticket.findMany({ where: { razorpayOrderId: order.id }, include: { Event: { select: EVENT_WITH_PRICING_SELECT }, TicketType: true }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
     if (!tickets.length) throw paymentError('Order not found', 404);

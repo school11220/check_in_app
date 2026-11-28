@@ -12,4 +12,4 @@ if (process.env.RUN_DB_MIGRATIONS === '1' || process.env.VERCEL_ENV === 'product
   run('npm', ['run', 'db:production:apply']);
 }
 
-run('next', ['build']);
+run('next', ['build', '--webpack']);
