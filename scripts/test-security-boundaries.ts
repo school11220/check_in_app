@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
@@ -47,7 +47,9 @@ async function main() {
   const forbiddenDb = new Proxy({}, { get: () => { throw Error('Unauthenticated request accessed database'); } });
   const authMock = { getSession: async () => null, hasRole: () => false, hasEventAccess: () => false, ADMIN_ROLES: ['ADMIN'], ORGANIZER_ROLES: ['ADMIN', 'ORGANIZER'], CHECKIN_ROLES: ['ADMIN', 'ORGANIZER', 'SCANNER'] };
   const mocks = { '@/lib/prisma': { prisma: forbiddenDb }, '@/lib/auth': authMock, '@/lib/rate-limit': { enforceRateLimit: async () => null, consumeReplayNonce: async () => true }, '@clerk/nextjs/server': { auth: async () => ({ userId: null }) } };
+  const adminRoutes = readdirSync('app/api/admin', { recursive: true }).filter(file => String(file).endsWith('route.ts')).map(file => [`app/api/admin/${file}`, ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']] as const);
   for (const [path, methods] of [
+    ...adminRoutes,
     ['app/api/admin/dashboard/route.ts', ['GET']], ['app/api/admin/clerk-users/route.ts', ['GET', 'POST', 'PATCH', 'DELETE']],
     ['app/api/admin/invitations/route.ts', ['GET', 'POST', 'DELETE']], ['app/api/checkin/route.ts', ['GET', 'POST']],
     ['app/api/checkin/bulk/route.ts', ['POST']], ['app/api/events/route.ts', ['POST']], ['app/api/settings/route.ts', ['PUT']],
@@ -55,7 +57,7 @@ async function main() {
     if (!existsSync(path)) continue;
     const route = load(path, mocks);
     for (const method of methods) if (route[method]) {
-      const response = await route[method](method === 'GET' ? new NextRequest('https://eventhub.example/api/test') : request({}));
+      const response = await route[method](method === 'GET' ? new NextRequest('https://eventhub.example/api/test') : request({}), { params: Promise.resolve({ id: 'test' }) });
       assert.ok([401, 403].includes(response.status), `${method} ${path} must reject unauthenticated requests; got ${response.status}`);
     }
   }

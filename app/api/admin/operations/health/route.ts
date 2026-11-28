@@ -15,7 +15,7 @@ export const GET = respond(async () => {
     database: Boolean(process.env.POSTGRES_PRISMA_URL),
     cron: Boolean(process.env.CRON_SECRET),
     razorpay: Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET),
-    razorpayWebhook: Boolean(process.env.RAZORPAY_WEBHOOK_SECRET || process.env.RAZORPAY_KEY_SECRET),
+    razorpayWebhook: Boolean(process.env.RAZORPAY_WEBHOOK_SECRET),
     email: Boolean(process.env.EMAIL_SERVER_HOST || process.env.RESEND_API_KEY),
   };
   const degraded = !configured.cron || !configured.razorpayWebhook || deadLetters > 0;
