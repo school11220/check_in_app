@@ -18,8 +18,8 @@ const CHECKIN_ALLOWED_ROLES = ['ADMIN', 'ORGANIZER', 'ORGANISER', 'SCANNER'];
 export default clerkMiddleware(async (auth, request) => {
     const { userId, orgRole } = await auth();
 
-    // Allow SSO callback, API routes, and unauthorized page to proceed
-    if (isSSOCallback(request) || isApiRoute(request) || isUnauthorizedRoute(request)) {
+    // Recheck roles on /unauthorized so newly authorized users can recover.
+    if (isSSOCallback(request) || isApiRoute(request)) {
         return NextResponse.next();
     }
 

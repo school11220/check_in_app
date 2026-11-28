@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { clerkClient } from '@clerk/nextjs/server';
 import { clerkRoleKey, getCurrentClerkRole, normalizeLegacyRole } from '@/lib/clerk-roles';
 import { paginationMeta, parsePagination } from '@/lib/pagination';
+import { upsertUserFromClerk } from '@/lib/user-sync';
 
 // POST: Create a new user in Clerk with role
 export const dynamic = 'force-dynamic';
@@ -34,11 +35,13 @@ export async function POST(request: Request) {
         const existingUsers = await client.users.getUserList({ emailAddress: [email] });
 
         if (existingUsers.data.length > 0) {
-            await client.users.updateUser(existingUsers.data[0].id, {
-                firstName: name?.trim().split(/\s+/)[0] || existingUsers.data[0].firstName || undefined,
-                lastName: name?.trim().split(/\s+/).slice(1).join(' ') || existingUsers.data[0].lastName || undefined,
+            let updatedUser = await client.users.updateUserMetadata(existingUsers.data[0].id, {
                 publicMetadata: { ...existingUsers.data[0].publicMetadata, role: appRole, assignedEventIds: assignedEventIds || [] }
             });
+            if (typeof name === 'string' && name.trim()) {
+                const [firstName, ...lastName] = name.trim().split(/\s+/);
+                updatedUser = await client.users.updateUser(updatedUser.id, { firstName, lastName: lastName.join(' ') });
+            }
             if (orgId) {
                 try {
                     await client.organizations.updateOrganizationMembership({
@@ -54,6 +57,8 @@ export async function POST(request: Request) {
                     });
                 }
             }
+            // Keep the local mirror current without waiting for webhook delivery.
+            await upsertUserFromClerk(updatedUser);
             return NextResponse.json({
                 success: true,
                 message: 'User role updated',

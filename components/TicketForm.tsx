@@ -3,6 +3,7 @@
 import { useApp, Event as StoreEvent } from '@/lib/store';
 import { useCallback, useState, useEffect } from 'react';
 import { useToast } from './Toaster';
+import { readJsonResponse } from '@/lib/client-response';
 import { parseRegistrationFields, validateRegistrationAnswers, type RegistrationAnswers, type RegistrationField } from '@/lib/registration-forms';
 
 type Event = StoreEvent & { currentPrice?: number }; // allow optional dynamic price while keeping core shape
@@ -372,13 +373,8 @@ export default function TicketForm() {
 
 
       if (!ticketRes.ok) {
-        const errorText = await ticketRes.text();
-        try {
-          const errorJson = JSON.parse(errorText);
-          throw new Error(errorJson.error || 'Failed to create ticket');
-        } catch (e) {
-          throw new Error(errorText || 'Failed to create ticket');
-        }
+        const errorJson = await readJsonResponse<{ error?: string }>(ticketRes, 'Failed to create ticket');
+        throw new Error(errorJson.error || 'Failed to create ticket');
       }
 
       const ticketData = await ticketRes.json();
@@ -401,15 +397,8 @@ export default function TicketForm() {
           throw new Error('Payments are currently paused. Please try again later.');
         }
 
-        const errorText = await orderRes.text();
-        try {
-          const errorJson = JSON.parse(errorText);
-          throw new Error(errorJson.error || 'Failed to create payment order');
-        } catch (e: any) {
-          // If we already threw above, rethrow
-          if (e.message === 'Failed to create payment order' || e.message === 'Payments are currently paused. Please try again later.') throw e;
-          throw new Error(errorText || 'Failed to create payment order');
-        }
+        const errorJson = await readJsonResponse<{ error?: string }>(orderRes, 'Failed to create payment order');
+        throw new Error(errorJson.error || 'Failed to create payment order');
       }
 
       const orderData = await orderRes.json();

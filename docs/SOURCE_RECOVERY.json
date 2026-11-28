@@ -1,0 +1,2209 @@
+{
+  "deploymentId": "dpl_H3W58fzLEGWEDDGBtC8fDQFb6w1N",
+  "baseRepository": "https://github.com/school11220/check_in_app",
+  "baseCommit": "3fe1de86bb9853e42b594e455621eefebd62c50f",
+  "fileCount": 439,
+  "hashAlgorithm": "sha1",
+  "files": [
+    {
+      "path": ".agents/skills/clerk-android/SKILL.md",
+      "uid": "a600d35bad4e6db3d365527e35725f0cc056068d",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-android/references/custom.md",
+      "uid": "f7e979c152e9972cf0b783fc6f3fb7056c3406b5",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-android/references/prebuilt.md",
+      "uid": "5737ad86c01de60dd2585dcadfbd3fabf5adbfe4",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-astro-patterns/SKILL.md",
+      "uid": "a0950dcae4f2fa5396a8481e5e629487cc15489d",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-astro-patterns/evals/evals.json",
+      "uid": "8307365cf13f8f52b2c310f7b1fd88220808d2e8",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-astro-patterns/references/api-routes.md",
+      "uid": "837acb4941a7b63e6094d10086a02603513db83b",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-astro-patterns/references/astro-react.md",
+      "uid": "f3e43b2088825d5bc30cdf86086126b9a84520eb",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-astro-patterns/references/island-components.md",
+      "uid": "cb005953ddf41edfa4ceeffac8ced9d8c1fc5e55",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-astro-patterns/references/middleware.md",
+      "uid": "8cb1946475500edd804be07f0278dc3cf9571d6f",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-astro-patterns/references/ssr-pages.md",
+      "uid": "c79fb3b06e5fa69806941985f75645f580ee9b79",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-astro-patterns/templates/astro-basic-auth/astro.config.mjs",
+      "uid": "37d3c8a8c5ef49d4ec4e7c37e69ce7917e1effef",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-astro-patterns/templates/astro-basic-auth/package.json",
+      "uid": "d4f984e90d709c0537fe5802e38a7ed0e268b0a0",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-astro-patterns/templates/astro-basic-auth/src/layouts/Layout.astro",
+      "uid": "cb5171f05d14b3619625d94a3a3035c90c62c1f7",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-astro-patterns/templates/astro-basic-auth/src/middleware.ts",
+      "uid": "9182418425e5f5b19668bc422ad210c97f266a6c",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-astro-patterns/templates/astro-basic-auth/src/pages/index.astro",
+      "uid": "be456782f98c7064670d79318a681100a80c8112",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-astro-patterns/templates/astro-basic-auth/tsconfig.json",
+      "uid": "6e7ba0b5f627e5632b4be9e57152702b80b8d7e1",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-backend-api/SKILL.md",
+      "uid": "22e050c1c2176ef3b30bea26263e5bb21b8c327a",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-backend-api/evals/evals.json",
+      "uid": "053e07b7f724d84061b3156516f29a6491061cbb",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-backend-api/scripts/api-specs-context.sh",
+      "uid": "0ffdbc154ebe273e56928124ac647dd094a13882",
+      "mode": 33277
+    },
+    {
+      "path": ".agents/skills/clerk-backend-api/scripts/execute-request.sh",
+      "uid": "a137b61f8881fbe3effbb7d72415e70f53bd4f68",
+      "mode": 33277
+    },
+    {
+      "path": ".agents/skills/clerk-backend-api/scripts/extract-endpoint-detail.sh",
+      "uid": "c0eafd2bde4f0fba3bdb1de09775e2fab63ce177",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-backend-api/scripts/extract-tag-endpoints.sh",
+      "uid": "8753de40a183a3218053b75d6ede1fae6033c647",
+      "mode": 33277
+    },
+    {
+      "path": ".agents/skills/clerk-backend-api/scripts/extract-tags.js",
+      "uid": "33054287678870d15b63cdd6a18d50523e0746c9",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-billing/SKILL.md",
+      "uid": "51695eb0bd41103ee87eb9512b6ac3271245ffdb",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-billing/evals/evals.json",
+      "uid": "03047b4f57127505aac429e137d9df96f77c73f3",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-billing/references/b2b-patterns.md",
+      "uid": "fe1c6b36c9b0024c445fd14d605bdb9f8fe38028",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-billing/references/b2c-patterns.md",
+      "uid": "acc7d73e62dbc7470468217da4b383b053c3555c",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-billing/references/billing-components.md",
+      "uid": "a3825aa3295f66421bd496368b85b1e1f804f02f",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-billing/references/billing-webhooks.md",
+      "uid": "2874bf6ea2b41c8f59d6c596589eadd793943f64",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-chrome-extension-patterns/SKILL.md",
+      "uid": "53187d15b7defc671ea46781186612d40db4e62a",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-chrome-extension-patterns/evals/evals.json",
+      "uid": "44f6e70218e95b63b03ba670a61dfcabe22d7682",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-chrome-extension-patterns/references/content-scripts.md",
+      "uid": "b2d672424b4d6c2691732ef67785ee8ba874e56c",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-chrome-extension-patterns/references/create-clerk-client.md",
+      "uid": "d0c952ea8a81c6ad71a12b11fd8ab80ef792bfe3",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-chrome-extension-patterns/references/headless-extension.md",
+      "uid": "32e3bd0757adedf35098442c26516657328c7d84",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-chrome-extension-patterns/references/sync-host.md",
+      "uid": "19373e7d9af5c4c27bc3b6438055e9570c6a5ba8",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-chrome-extension-patterns/templates/chrome-ext-basic-auth/package.json",
+      "uid": "dccd96345fc199c6757b95a501d5b15fbf251a6e",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-chrome-extension-patterns/templates/chrome-ext-basic-auth/src/popup.tsx",
+      "uid": "9023e5927c97f0597aad1dd4e214d447d08e6964",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-chrome-extension-patterns/templates/chrome-ext-basic-auth/tsconfig.json",
+      "uid": "1a98a0f27c6e2b05e559a7cc311a3513a51a76f9",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-cli/SKILL.md",
+      "uid": "1e263c9ecce7d74506d745dde35c6551fb7719a1",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-cli/references/agent-mode.md",
+      "uid": "3b71ba7f2a6d173c58ca01252391d992f9d630cc",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-cli/references/auth.md",
+      "uid": "2674ceaf98a481aa709be38d3ec0c26483ea43eb",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-cli/references/recipes.md",
+      "uid": "aeecf65db4e63fd470cfe72eb2a2ad4b0d3a990d",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-custom-ui/SKILL.md",
+      "uid": "67efdb0e24b8ba86b94cf30a6365e15d662d02f7",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-custom-ui/core-2/custom-sign-in.md",
+      "uid": "bacd2bc86824b80cca91b2b5a0e3230460145096",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-custom-ui/core-2/custom-sign-up.md",
+      "uid": "03785a20e30f0fe05c9ec3b366b834dcfdb4c351",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-custom-ui/core-3/custom-sign-in.md",
+      "uid": "17a5b33f3f211a89297bc42c6546b1aaab732a06",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-custom-ui/core-3/custom-sign-up.md",
+      "uid": "46a7c2a8f7c78f3c76d5913bae600d050ba99ecd",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-custom-ui/core-3/show-component.md",
+      "uid": "4f6a3bd779975b25e461aa7e6429de4eddaa71f4",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-expo/SKILL.md",
+      "uid": "b1ee3a29571e4de5ec38215ca0a73f7f5275d1f1",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-expo/evals/evals.json",
+      "uid": "d5284e53bff807e64f856a46b1b55e92eae48ea9",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-expo/references/custom-flows.md",
+      "uid": "833fbe07275c94f1bbeb4758cd69b2db7c2eaf32",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-expo/references/prebuilt-components.md",
+      "uid": "c1a2aef9253f1013749a4c7646959231c5f85725",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-expo/references/protected-routes.md",
+      "uid": "3ab8c03559ce72b26b6eb0b0d381363b03398ecc",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-expo/references/recipes.md",
+      "uid": "a8405c77e2d840619d1b68258c916f9cce0b8fd9",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-expo/references/setup.md",
+      "uid": "4f83c243db9649c71325c0b4a16af6fbb631f14b",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-expo/references/sso-and-native-auth.md",
+      "uid": "07b9f8d324516c022c052514b3ded15f76031a01",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-nextjs-patterns/SKILL.md",
+      "uid": "3195b1979f89e30b4e3ddef34d1ac6af3ed5a243",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-nextjs-patterns/evals/evals.json",
+      "uid": "cb5ed691821af97b5056a3e716cdae6e56625c65",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-nextjs-patterns/references/api-routes.md",
+      "uid": "10383ad44fbcae97fd974b5326d5d66b8786d102",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-nextjs-patterns/references/caching-auth.md",
+      "uid": "b2b67d5b769dce1d2beda0a74f3e28c457bb20ab",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-nextjs-patterns/references/middleware-strategies.md",
+      "uid": "f6951fa7bfbee1a0d9b6d403aeb112b9706e03d1",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-nextjs-patterns/references/server-actions.md",
+      "uid": "12a4e6b120aaec0f30eefafb86e020cba1f474a4",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-nextjs-patterns/references/server-vs-client.md",
+      "uid": "6b05d505fffabdf154935b3ce4882076a9cb8765",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-nextjs-patterns/templates/nextjs-basic-auth/app/layout.tsx",
+      "uid": "5ce8ece0908a23f484eba9c76c43b14a4a1e1489",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-nextjs-patterns/templates/nextjs-basic-auth/app/page.tsx",
+      "uid": "5ef37187b0e5515ccd40d9497a61215789d357e6",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-nextjs-patterns/templates/nextjs-basic-auth/package.json",
+      "uid": "09307d3a9341ea2614706ba525376fd691006f76",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-nextjs-patterns/templates/nextjs-basic-auth/proxy.ts",
+      "uid": "21b245e65c4b6d060245777e415f3217fcc12e9e",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-nextjs-patterns/templates/nextjs-basic-auth/tsconfig.json",
+      "uid": "a076ee85950d91fb2bca6d0eb34a9b01f3f496a2",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-nuxt-patterns/SKILL.md",
+      "uid": "0ac4947c9a7bb359468435e85eee751421ee4dd9",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-nuxt-patterns/evals/evals.json",
+      "uid": "a0d75f5054bcd1ee14227840e89e97552c4590a7",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-nuxt-patterns/references/composables.md",
+      "uid": "7e64391719404c55ce520520f956480a4d5a676c",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-nuxt-patterns/references/nuxt-middleware.md",
+      "uid": "af81f074c65016d676a202006481636bafd74d56",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-nuxt-patterns/references/server-api-routes.md",
+      "uid": "e29294b36e4b78acf2cfb7bfe083701a23074400",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-nuxt-patterns/references/ssr-auth.md",
+      "uid": "111106a099dbde9c573fe8956fcb115372f19f8f",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-nuxt-patterns/templates/nuxt-basic-auth/app.vue",
+      "uid": "6e6d24c04a867549f7eab99f81bcec0482334a81",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-nuxt-patterns/templates/nuxt-basic-auth/nuxt.config.ts",
+      "uid": "51bcddb3483ce466414d18aad3ad314511ceda3d",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-nuxt-patterns/templates/nuxt-basic-auth/package.json",
+      "uid": "fdf21d7087519b48e928529f663e0f82289ade4f",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-orgs/SKILL.md",
+      "uid": "e0662ce660b14fc2e423dab8e7589c86048d77ad",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-orgs/evals/evals.json",
+      "uid": "9cfdbf50a68d2db3c1db9783809618dd5cca266f",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-orgs/references/enterprise-sso.md",
+      "uid": "04fe1d5e8e19eca7761a14e556d0b5d3a0f40a77",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-orgs/references/invitations.md",
+      "uid": "46d5c9378828638318bcad9f867fc7dc3ef89bdf",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-orgs/references/nextjs-patterns.md",
+      "uid": "25d62f97ead482671d7910d0ec18abd3934aed5f",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-orgs/references/roles-permissions.md",
+      "uid": "45e4c2c6b041815c1a9e13b516e934ba1b3a1b0a",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-patterns/SKILL.md",
+      "uid": "3c2ab819d6734df0f7500cbf82b4eb18420a80c9",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-patterns/evals/evals.json",
+      "uid": "ea945d4ae476ec692bf65e10bf20069b2ad2dc4b",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-patterns/references/custom-flows.md",
+      "uid": "1b2d74e1b76bbf9e56e78aa562e3d6e8302fa265",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-patterns/references/hooks.md",
+      "uid": "71ebe5b29dec0080cdc49d4ef7214751fc62e22f",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-patterns/references/protected-routes.md",
+      "uid": "13ae21f09a7b6ce008f0366856e5734d563f7089",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-patterns/references/router-integration.md",
+      "uid": "64b9ee32f0943abd0e7a240e1cd7089c49f84034",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-patterns/templates/react-basic-auth/index.html",
+      "uid": "e9b5b5b05c75f3e4442925b5d80a09e4dd97b9ec",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-patterns/templates/react-basic-auth/package.json",
+      "uid": "3bf362e76bd1ac350ad5908eaf59429f161d3c99",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-patterns/templates/react-basic-auth/src/App.tsx",
+      "uid": "d3acbc7fc8f253124f2db2a263ca11b4bd1a1713",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-patterns/templates/react-basic-auth/src/main.tsx",
+      "uid": "f10dff7f8a1d0d631bf42f355c765aa374e4e24f",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-patterns/templates/react-basic-auth/tsconfig.json",
+      "uid": "8549afed1f18c52ab1bf0f35868d33ed0d07eff3",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-patterns/templates/react-basic-auth/vite.config.ts",
+      "uid": "d0ad8b343029dff32774d26a915c125b572e2ed8",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-router-patterns/SKILL.md",
+      "uid": "77d830e89cf3948cd6869cd063570e8f9c2feb06",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-router-patterns/evals/evals.json",
+      "uid": "872341f58231a8bcfc39938bf75eb903c3ff6889",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-router-patterns/references/loaders-actions.md",
+      "uid": "ef7b9a4a4ad84c8658ad27c85c2bda9b3b753250",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-router-patterns/references/protected-routes.md",
+      "uid": "469f285b830d3ca8df4ecf9b729e523aefabade3",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-router-patterns/references/ssr-auth.md",
+      "uid": "d76dfc4e8088c7943ed2047df4d022819e2ad995",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-router-patterns/templates/react-router-basic-auth/app/app.css",
+      "uid": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-router-patterns/templates/react-router-basic-auth/app/root.tsx",
+      "uid": "ba897ba2fbd37a6af16045dc4838a47ad09fed20",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-router-patterns/templates/react-router-basic-auth/app/routes.ts",
+      "uid": "045ede511282c295a5e64fa00176e09a54ab111a",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-router-patterns/templates/react-router-basic-auth/app/routes/home.tsx",
+      "uid": "56699f25d13692319d0e01957b3625e04c4c515e",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-router-patterns/templates/react-router-basic-auth/package.json",
+      "uid": "723c80e40e2fddffd3b8b51d6fcc2ae33c23613b",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-router-patterns/templates/react-router-basic-auth/react-router.config.ts",
+      "uid": "8134ba8794e0d5e6fe3e892794583552d39ebbbf",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-react-router-patterns/templates/react-router-basic-auth/vite.config.ts",
+      "uid": "fe74b258631db83cdb6c0b0e1f1db0e9defcf7b6",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-vue-patterns/templates/vue-basic-auth/src/style.css",
+      "uid": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-vue-patterns/templates/vue-basic-auth/src/App.vue",
+      "uid": "049f71043d64cb8fb4b4f8c58d37fd8077acdafd",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-vue-patterns/templates/vue-basic-auth/src/main.ts",
+      "uid": "e910624b123bfdf3b71e75268281c9e1893a3e03",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-vue-patterns/templates/vue-basic-auth/index.html",
+      "uid": "37009f20bb411b8999fce51bcd77b4416952ece5",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-vue-patterns/templates/vue-basic-auth/package.json",
+      "uid": "6278cddfd40136b28062d51c00faab644767ad20",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-vue-patterns/templates/vue-basic-auth/vite.config.ts",
+      "uid": "d9179338a4e958f03378e91a53286d9d159f868f",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-vue-patterns/SKILL.md",
+      "uid": "357ea276ac169cd1c95d615c5f2edc34f93ccdfb",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-vue-patterns/evals/evals.json",
+      "uid": "42fda30db9271123072a4622ab6c044309604135",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-vue-patterns/references/composables.md",
+      "uid": "00c8e5cc66fa2c9ecf4164badca3f29b79085382",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-vue-patterns/references/pinia-integration.md",
+      "uid": "ac7ee4edd101f6dad38924c677380c41fe1808d9",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-vue-patterns/references/vue-router-guards.md",
+      "uid": "60da5caf470bab8adde3851e2cc17ea2f3a09495",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-setup/SKILL.md",
+      "uid": "cc8a2342df07c1a8dd0a537ce426d64a0efacd08",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-setup/evals/evals.json",
+      "uid": "3e672002426b428bcc980391310243318f46b5b5",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-swift/SKILL.md",
+      "uid": "2397c85513f2443ecc1e70eb620628aebb2b84fc",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-swift/references/custom.md",
+      "uid": "1242226f6493609ca659fc81fb76e3d1ba37ce15",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-swift/references/prebuilt.md",
+      "uid": "09b06e6f0852dc0bac737f7a32f47342b5fc950d",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-tanstack-patterns/SKILL.md",
+      "uid": "47e2328de46c30400644f56a9e57da301b27b3a1",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-tanstack-patterns/evals/evals.json",
+      "uid": "52c6efbc17d92212e6440d846654848406d13149",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-tanstack-patterns/references/loaders.md",
+      "uid": "ef039b63e278052b9737774f81956f7f2168d34a",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-tanstack-patterns/references/router-guards.md",
+      "uid": "ab4c1d1fd1f348d247cb24558e0b107a07dcaf2c",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-tanstack-patterns/references/server-functions.md",
+      "uid": "c271039caca9fd58e23f8e298e1aad04e2860d11",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-tanstack-patterns/references/vinxi-server.md",
+      "uid": "46235ced2e72d33078a3ee2e9b85bb9107014b89",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-tanstack-patterns/templates/tanstack-basic-auth/package.json",
+      "uid": "f51ff43d39ff69b05409a9d2a26c0c62b537d221",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-tanstack-patterns/templates/tanstack-basic-auth/src/router.tsx",
+      "uid": "64fef39b23afd96355910ee821d886e81ad31c8b",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-tanstack-patterns/templates/tanstack-basic-auth/src/routes/__root.tsx",
+      "uid": "8bf42b841a68b9c94dfb170dfb9c4a46594133d7",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-tanstack-patterns/templates/tanstack-basic-auth/src/routes/index.tsx",
+      "uid": "932849cc9db1137bdd80851c4fe70d21cad35463",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-tanstack-patterns/templates/tanstack-basic-auth/src/start.ts",
+      "uid": "ff9e51f9ff82478becea20f792e40f4f57e8262d",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-tanstack-patterns/templates/tanstack-basic-auth/tsconfig.json",
+      "uid": "687af9e1a61f9e25731a83af99457a95a89d7750",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-tanstack-patterns/templates/tanstack-basic-auth/vite.config.ts",
+      "uid": "e5a27391068bca5d4e5dbfb3bf631ff30997b3c6",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-testing/SKILL.md",
+      "uid": "748cba4ec0eddcd0cfe04d323e3637b0dc9f8276",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-webhooks/SKILL.md",
+      "uid": "8296a86425252b06e28ef17e92025fa0edd79f40",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-webhooks/evals/evals.json",
+      "uid": "0f134cb6b45baa099137d2eaad7d695a1cd10d84",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk-webhooks/references/frameworks.md",
+      "uid": "b8d9ae7fcf7092fe4d87da1c723c2d669885a4c1",
+      "mode": 33204
+    },
+    {
+      "path": ".agents/skills/clerk/SKILL.md",
+      "uid": "657ea1adc0fdf57970ad562c0238cd24cbc7d9ca",
+      "mode": 33204
+    },
+    {
+      "path": ".env.example",
+      "uid": "c3711797be7a79c7ef38cbab6600daa8e6b4ab36",
+      "mode": 33204
+    },
+    {
+      "path": ".github/workflows/ci-and-deploy.yml",
+      "uid": "d3a2d945c2234c28f368477f9bbce4a8d064b99d",
+      "mode": 33204
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "uid": "ac52d599f15fa29c53c24683a9c1bd86305af928",
+      "mode": 33204
+    },
+    {
+      "path": ".npmrc",
+      "uid": "e875021cfb1f3010c0b5c134cf777c84d9899888",
+      "mode": 33204
+    },
+    {
+      "path": ".tmp_create_event.mjs",
+      "uid": "54910742a9b01744d4996912e614662fd8c603df",
+      "mode": 33204
+    },
+    {
+      "path": "LICENSE.txt",
+      "uid": "b63182d431abd40eecb699855e6e5cb9c4a0a3ae",
+      "mode": 33204
+    },
+    {
+      "path": "NOTICE.txt",
+      "uid": "594b9fc1a608332f6d98ee00f4d1098092f2d6d4",
+      "mode": 33204
+    },
+    {
+      "path": "README.md",
+      "uid": "73b499b9202ac198b98ab9739c30a29a7bc084f3",
+      "mode": 33204
+    },
+    {
+      "path": "app/admin/[tab]/page.tsx",
+      "uid": "8aac2c03476edf74b04299a49a070922f9d366e7",
+      "mode": 33204
+    },
+    {
+      "path": "app/admin/page.tsx",
+      "uid": "eb139b79414d2ce4620150cfe391d0c66d685b78",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/admin/attendee-segments/preview/route.ts",
+      "uid": "36939f54a53d6655b972ae252ebd24c073ccb702",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/admin/attendee-segments/route.ts",
+      "uid": "30b457a862793706bb3f3524c723ceb18dca7b7e",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/admin/audit-logs/route.ts",
+      "uid": "1d635809d4bb1f30eac6d2b038920b94f6536d23",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/admin/certificates/send/route.ts",
+      "uid": "795d24de5334322daf52288c913c9550660695c9",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/admin/clerk-users/route.ts",
+      "uid": "253b75a8b179de36dcf846b3b56dd208e66ebc5c",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/admin/dashboard/route.ts",
+      "uid": "ce43c1bc6b444bc6d2c1648e694ebd2e80d5f03c",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/admin/event-templates/route.ts",
+      "uid": "aa8a5f8df0f12699ae7c97bd5c230d277934e570",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/admin/events/[id]/publish/route.ts",
+      "uid": "b7829bed63e7f0bebe027dfad956d27e4d6736b0",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/admin/incidents/route.ts",
+      "uid": "fe67642383d738e4e87f86f3c77e84061a710e1a",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/admin/invitations/route.ts",
+      "uid": "ca48083de22d636e676171f7c01c5f7516caa0db",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/admin/jobs/route.ts",
+      "uid": "8d29b86f6868eb356881d7f649f3700ca99fd856",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/admin/operations/health/route.ts",
+      "uid": "2882a6cdcef09b1e12f744421112e6e2a2d5d882",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/admin/payment-recovery/route.ts",
+      "uid": "03aa39cc2b8a7437e0dc3a54f22bb0e36156f626",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/admin/pricing-rules/[id]/route.ts",
+      "uid": "d72187331ec41716c46fea6cef87a950754817f2",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/admin/pricing-rules/route.ts",
+      "uid": "8cf0fb74e4522f0f8cda2b0b142a8d1decdd07fe",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/admin/promo-codes/route.ts",
+      "uid": "53a41a2925007175b0794455bbeb10f0870f29da",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/admin/reminders/route.ts",
+      "uid": "01af163d6e8e5ab60ea763059188f0fad336a006",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/admin/scanners/route.ts",
+      "uid": "663b813862ac8020530e252678be8b7dd091e40d",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/admin/staff-shifts/route.ts",
+      "uid": "f0b7b6123c20ed6436b1b78a01f34178d935e2f9",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/admin/ticket-types/route.ts",
+      "uid": "729b4ec1f7aec4eb1bb74f7cfccd64a4718b4cbd",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/admin/tickets/route.ts",
+      "uid": "c4421beb1b870e4b4357676aa71499c98a3bc4b5",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/analytics/cohort/route.ts",
+      "uid": "b1df2f33b65e56249234eb459d8df796f61dc0ff",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/analytics/funnel/route.ts",
+      "uid": "1492b99ec49aedaaa817f016db39f46a654e0cf9",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/analytics/route.ts",
+      "uid": "6e68a9bf26b69e90f0e9123b2e3ae300a222e250",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/attendees/import/route.ts",
+      "uid": "a95b12cbf3b3a55791c52d0d7675d5b4ea52ded7",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/auth/me/route.ts",
+      "uid": "260834191b7f262693420349e3b77b0d4b1dc606",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/checkin/audit/export/route.ts",
+      "uid": "493c2e2a1b35a751d3e9f0b2eb63bc5feca6faeb",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/checkin/audit/route.ts",
+      "uid": "49497334d848d9e10dfe1c2b72abe6be63501f73",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/checkin/bulk/route.ts",
+      "uid": "a38df6c007cd0bd732fe30c19c0e1c760fbe3c82",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/checkin/heartbeat/route.ts",
+      "uid": "fa7730a1456442b1acaee2ce2eb61e836d5365a3",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/checkin/operations/route.ts",
+      "uid": "7f68b6f033734608dd246577eb1fc341e4a63309",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/checkin/policy/route.ts",
+      "uid": "4770bf40f77cd53e44bc311dc811a09079a4a74c",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/checkin/route.ts",
+      "uid": "495305192bb986d8e3e534cd994aa5dff6ed6b56",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/cron/jobs/route.ts",
+      "uid": "a3acace029511c9fcc41ceb47be53ed1feb0cc54",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/cron/reminders/route.ts",
+      "uid": "da479f534555dbda06cea03867e2b8870a34d65f",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/dashboard/events/route.ts",
+      "uid": "e4770b9713b5c6497a035e18875096cf47772a48",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/email/send-certificate/route.ts",
+      "uid": "ef8bc572c8a309aff5763a6dc2c28dfd85648ff9",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/email/send/route.ts",
+      "uid": "9faf012547a36724d2f695da762045c4cb9aa799",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/events/[id]/duplicate/route.ts",
+      "uid": "203596c5345d5b1f8b8d5425b5045e03c6124eb1",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/events/[id]/export/route.ts",
+      "uid": "70c42855ffb69dbe1513332f1d49556c0e9678f7",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/events/[id]/route.ts",
+      "uid": "94b293ee453b18c42c10edc8176d2a14e12c9d57",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/events/[id]/sessions/route.ts",
+      "uid": "3bd31d080c752772f96120f8be2e9a0e518955b9",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/events/[id]/settings/route.ts",
+      "uid": "41b5338571ca94439c629b3e5dc219c2ba4e0397",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/events/[id]/slots/route.ts",
+      "uid": "263e972f2088943afac8a9e06824ec6941315a3e",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/events/[id]/ticket-types/route.ts",
+      "uid": "9a2dfa1e976ea2842d08f44d914206e9ab92bd69",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/events/route.ts",
+      "uid": "dccea73740b7d24070be194ea98f9806db0c8927",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/export/route.ts",
+      "uid": "48c574176f0a6f130d6daa9f44789c71e961fd70",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/me/tickets/[id]/invoice/route.ts",
+      "uid": "0baba44e2642491b53452c7b10c3d4f7f068021c",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/me/tickets/route.ts",
+      "uid": "d43f81e8c3d792fc9eb1056119f91808fafc5bdb",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/promo/route.ts",
+      "uid": "dc60c9a7336a7d2e01b31619b0cf7b7428430c7d",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/promo/validate/route.ts",
+      "uid": "ec357f4dd87d4e91f7fb9be695f7826d59ddb33e",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/razorpay/order/route.ts",
+      "uid": "c5282e3f7b1eee56b2b6852a92201a4e561b1bbc",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/razorpay/verify/route.ts",
+      "uid": "5418aa3289f35455178a73c24833df2e92adc634",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/reviews/route.ts",
+      "uid": "280aedd7f3ed13f34d01fe8f8ac05fd4aa566a8d",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/sessions/all/route.ts",
+      "uid": "08eddf791629dd9376c8242a7dc7dac29f9f2a8c",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/settings/route.ts",
+      "uid": "ef00240cb22d9677eb508ddddcd8e07b553ec9be",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/slots/all/route.ts",
+      "uid": "828d2bd52cbad4462763d22f46310cba2258e29e",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/tickets/[id]/ics/route.ts",
+      "uid": "355d167094f3c6602b5bd1def9142e469e127c52",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/tickets/[id]/pdf/route.ts",
+      "uid": "30a402e90b031b67431a2e14117535c49ff3e738",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/tickets/[id]/qr/route.ts",
+      "uid": "cd24f94fadda4aa7b8dc38196db45f958799651e",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/tickets/[id]/route.ts",
+      "uid": "c8348c63391edc736776e46932ab2b37245bc3c9",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/tickets/bulk/route.ts",
+      "uid": "51e35a39818161a08b71eb6b0c17f5babc734790",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/tickets/cancel/route.ts",
+      "uid": "e9d14e46d689eded92bc1bce77eb230f508e4bcd",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/tickets/deliver/route.ts",
+      "uid": "22b8babeef4b71c432cf2980f2f5f9954f0401ea",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/tickets/refund/route.ts",
+      "uid": "8075a609c6deaf4924c4be84d693ccb86b9c3bf2",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/tickets/route.ts",
+      "uid": "869ed55a537e6cfd145dace963dd690e1f9c06de",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/tickets/transfer/route.ts",
+      "uid": "9f26ad67f73cd01868489af64644bcdeab133b56",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/upload/route.ts",
+      "uid": "b0c4a9ea54cf6debabbf21b59abdf2e9ba81851f",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/webhooks/clerk/route.ts",
+      "uid": "91090e71a465a5f12ff56d3f3b5244d1b2949294",
+      "mode": 33204
+    },
+    {
+      "path": "app/api/webhooks/razorpay/route.ts",
+      "uid": "c5578c9924c22fc6978fbf023458a7897205152b",
+      "mode": 33204
+    },
+    {
+      "path": "app/apple-icon.png",
+      "uid": "b8db330d699ea9467259f014d4ede95781015598",
+      "mode": 33204
+    },
+    {
+      "path": "app/icon.png",
+      "uid": "b8db330d699ea9467259f014d4ede95781015598",
+      "mode": 33204
+    },
+    {
+      "path": "app/checkin/[tab]/page.tsx",
+      "uid": "c84fa309b5182a2067ee63de9085cddb5432ce26",
+      "mode": 33204
+    },
+    {
+      "path": "app/checkin/page.tsx",
+      "uid": "7f1831ff6183a4796ce472f2c5d1a55828aa5db6",
+      "mode": 33204
+    },
+    {
+      "path": "app/discover/page.tsx",
+      "uid": "c3d06e40b17bde735d5d0a5cc28e3e2421afdaf9",
+      "mode": 33204
+    },
+    {
+      "path": "app/error.tsx",
+      "uid": "86e09093987c25de00af50d08508457c7f2f480a",
+      "mode": 33204
+    },
+    {
+      "path": "app/event/[id]/opengraph-image.tsx",
+      "uid": "2d9cff41ce473ec28801d2ce53db2a8a386ed9ea",
+      "mode": 33204
+    },
+    {
+      "path": "app/event/[id]/page.tsx",
+      "uid": "d2f7d5f724d44703c05c72ea37b22d06718717cc",
+      "mode": 33204
+    },
+    {
+      "path": "app/global-error.tsx",
+      "uid": "8ad32c71d968584672ba24215e5bc552b34fcc0e",
+      "mode": 33204
+    },
+    {
+      "path": "app/globals.css",
+      "uid": "439e5cc10c5ab638164657109c70e7ca80d761ba",
+      "mode": 33204
+    },
+    {
+      "path": "app/layout.tsx",
+      "uid": "aa0e740672c8e1e5c48c3b6d798490d9c004c162",
+      "mode": 33204
+    },
+    {
+      "path": "app/loading.tsx",
+      "uid": "d4a231bed4c82620463551bf5ae3e643a0abf663",
+      "mode": 33204
+    },
+    {
+      "path": "app/login/page.tsx",
+      "uid": "f31e504844e9de2ecce97473150f335037df1bc0",
+      "mode": 33204
+    },
+    {
+      "path": "app/me/page.tsx",
+      "uid": "226e80dbfaa75d23a2ca433caafbfba9c7bba14c",
+      "mode": 33204
+    },
+    {
+      "path": "app/me/tickets/page.tsx",
+      "uid": "697ec472fb6b7c1c999ba4c986c9e9340742192c",
+      "mode": 33204
+    },
+    {
+      "path": "app/not-found.tsx",
+      "uid": "af5b78e24cbd67f8c92fc40e569929433479e7b5",
+      "mode": 33204
+    },
+    {
+      "path": "app/opengraph-image.tsx",
+      "uid": "19889cc20a3149fed054fee4291846f7f07558d2",
+      "mode": 33204
+    },
+    {
+      "path": "app/organizer/[tab]/page.tsx",
+      "uid": "91f67348cab1afeb341223c0023ad65852f494ed",
+      "mode": 33204
+    },
+    {
+      "path": "app/organizer/page.tsx",
+      "uid": "086609401705b7fe7952d2778762caf40aa76a66",
+      "mode": 33204
+    },
+    {
+      "path": "app/p/[slug]/page.tsx",
+      "uid": "0160c7f7426d605e3277a3d31cac53da6b413387",
+      "mode": 33204
+    },
+    {
+      "path": "app/page.tsx",
+      "uid": "85b16159396e4149e485720264cb57ff6c5524be",
+      "mode": 33204
+    },
+    {
+      "path": "app/register/page.tsx",
+      "uid": "96e97c77311b129aa9ca6949f290adf64d6b473d",
+      "mode": 33204
+    },
+    {
+      "path": "app/robots.ts",
+      "uid": "116c8a2eef5cc650ad6ff491639c0f92d42f2001",
+      "mode": 33204
+    },
+    {
+      "path": "app/sign-up/[[...sign-up]]/page.tsx",
+      "uid": "d0c43b7a799b6eb31b5489729d9ecb3f2bfa2d3c",
+      "mode": 33204
+    },
+    {
+      "path": "app/sitemap.ts",
+      "uid": "c42ef4214231c1b9ad69f0a1b8565c9a11163e61",
+      "mode": 33204
+    },
+    {
+      "path": "app/sso-callback/page.tsx",
+      "uid": "05f00ad550336ecd5f4a818e39bfd55f5ebf8b41",
+      "mode": 33204
+    },
+    {
+      "path": "app/ticket/[id]/page.tsx",
+      "uid": "047d8e629aa3ed58ecaba998b1777953524c01ec",
+      "mode": 33204
+    },
+    {
+      "path": "app/ticket/page.tsx",
+      "uid": "ee67b116580c25cea03711f2e732c609ec2d38d0",
+      "mode": 33204
+    },
+    {
+      "path": "app/unauthorized/page.tsx",
+      "uid": "953ade199e128b8d938e2b79e19a75e75ecef28e",
+      "mode": 33204
+    },
+    {
+      "path": "public/favicon.png",
+      "uid": "b8db330d699ea9467259f014d4ede95781015598",
+      "mode": 33204
+    },
+    {
+      "path": "public/file.svg",
+      "uid": "fb380eeffe87d50b597383664c02982964d0d28c",
+      "mode": 33204
+    },
+    {
+      "path": "public/globe.svg",
+      "uid": "2eba23b01a46733bb8423e6d38ebf5f7e95abec5",
+      "mode": 33204
+    },
+    {
+      "path": "public/logo.png",
+      "uid": "bdd28cea43eebe59f0f6954d7002b4605963e51c",
+      "mode": 33204
+    },
+    {
+      "path": "public/manifest.json",
+      "uid": "58fb7b3534c3e5be9b14d452ea289359d38b6be3",
+      "mode": 33204
+    },
+    {
+      "path": "public/next.svg",
+      "uid": "3f3e95622612b989c5bd6a03299a308c6f3c7e6b",
+      "mode": 33204
+    },
+    {
+      "path": "public/sounds/duplicate.wav",
+      "uid": "33f185382f7eb381f66265bea613674b8414be45",
+      "mode": 33204
+    },
+    {
+      "path": "public/sounds/error.mp3",
+      "uid": "3b1d0726013644bcfd94aa48f8e5915b6a47ef80",
+      "mode": 33204
+    },
+    {
+      "path": "public/sounds/error.wav",
+      "uid": "d5e6c0ffd7ae641e924e9009cf79c320ba01a5ec",
+      "mode": 33204
+    },
+    {
+      "path": "public/sounds/success.mp3",
+      "uid": "a8950b5e8a3c8e11d88740064cfc8f3b5154c395",
+      "mode": 33204
+    },
+    {
+      "path": "public/sounds/success.wav",
+      "uid": "733b0c84fd071184ea26a320227b8314755f6eab",
+      "mode": 33204
+    },
+    {
+      "path": "public/sw.manual.js",
+      "uid": "fe0073093c2427be123224c0203c3d7e2221d879",
+      "mode": 33204
+    },
+    {
+      "path": "public/uploads/1769235918350_id.jpeg",
+      "uid": "78fdceb57393dcf9e4a6441fda181e0b947c6aa2",
+      "mode": 33204
+    },
+    {
+      "path": "public/vercel.svg",
+      "uid": "cebb8852d58c8886be3e9051a26957f42bb82f1a",
+      "mode": 33204
+    },
+    {
+      "path": "public/window.svg",
+      "uid": "54c48e0daa6caa317fe1b4c419007fd93e948db9",
+      "mode": 33204
+    },
+    {
+      "path": "check_db.ts",
+      "uid": "f7ce09e85e0974fefdc61c54faf3520f0af6b9d4",
+      "mode": 33204
+    },
+    {
+      "path": "check_events_debug.ts",
+      "uid": "ed0824ceb46ad3b8d80efd136fc32c75f2acc478",
+      "mode": 33204
+    },
+    {
+      "path": "components/AttendeeImportButton.tsx",
+      "uid": "f15ed29e1627253e8dded7a4d09f073b21317707",
+      "mode": 33204
+    },
+    {
+      "path": "components/AttendeeInsights.tsx",
+      "uid": "51a00259b57e97b61aafdd0d2041d6753f2d1c45",
+      "mode": 33204
+    },
+    {
+      "path": "components/CheckInOperationsDashboard.tsx",
+      "uid": "11887102c4d9b800ee2dd7d02ba67096385f50ac",
+      "mode": 33204
+    },
+    {
+      "path": "components/CheckInPolicyManager.tsx",
+      "uid": "0d652c4df03fc9b861a37baa1d1ebf1b1b03e83e",
+      "mode": 33204
+    },
+    {
+      "path": "components/CohortFunnelInsights.tsx",
+      "uid": "97406544116c2cd97649e615d1594a0b518154e7",
+      "mode": 33204
+    },
+    {
+      "path": "components/DashboardInsights.tsx",
+      "uid": "ca6c7e7c1b2dcc572e3a9de14d09151f12b4ac7c",
+      "mode": 33204
+    },
+    {
+      "path": "components/ErrorState.tsx",
+      "uid": "6f986fd7c21642218078467864d7f595855de41a",
+      "mode": 33204
+    },
+    {
+      "path": "components/EventModal.tsx",
+      "uid": "5943f42db85afd237da988eaa8ee439b08835c0f",
+      "mode": 33204
+    },
+    {
+      "path": "components/EventSettingsManager.tsx",
+      "uid": "a6942054e0aa76a5fe03c4ceaeb7831cc44e9202",
+      "mode": 33204
+    },
+    {
+      "path": "components/HomeClient.tsx",
+      "uid": "de3f62fbbef43ddb1dae8887e5d1dbf341a8e5c9",
+      "mode": 33204
+    },
+    {
+      "path": "components/InstallPrompt.tsx",
+      "uid": "dd0e0753e53086b8ba89cd8aa1d4be679468e74e",
+      "mode": 33204
+    },
+    {
+      "path": "components/OnboardingWizard.tsx",
+      "uid": "084a09fd08e329aa3f962c2145386865fcfbe784",
+      "mode": 33204
+    },
+    {
+      "path": "components/QRScanner.tsx",
+      "uid": "1a89184a91e69d03587de28162e85325d9769a4b",
+      "mode": 33204
+    },
+    {
+      "path": "components/ScannerAssignmentManager.tsx",
+      "uid": "fa53b89b0b788931e6a6932bac0124709548f0a9",
+      "mode": 33204
+    },
+    {
+      "path": "components/TicketActions.tsx",
+      "uid": "fb558861d20583c84638bf9ca8147bf82b574e4a",
+      "mode": 33204
+    },
+    {
+      "path": "components/TicketForm.tsx",
+      "uid": "8ec8181dee91cb49000b5e44a2a453765ff45ef6",
+      "mode": 33204
+    },
+    {
+      "path": "components/Toaster.tsx",
+      "uid": "d69b664e4d5df84c9a2e8ea7108a9b235ac4a05b",
+      "mode": 33204
+    },
+    {
+      "path": "components/admin/AttendeeSegments.tsx",
+      "uid": "d988b0adf8b4dc1277cb9884f12d725e73057f1e",
+      "mode": 33204
+    },
+    {
+      "path": "components/admin/AuditLogViewer.tsx",
+      "uid": "64bbde2a6faa2402c082d4fc23966f1027779ac9",
+      "mode": 33204
+    },
+    {
+      "path": "components/admin/BackgroundJobQueue.tsx",
+      "uid": "67476f7868f27e4aaab7caab4d06c211dd6f6b84",
+      "mode": 33204
+    },
+    {
+      "path": "components/admin/CertificateManager.tsx",
+      "uid": "2ab5329ab340dcf6501da1244f46994079e02496",
+      "mode": 33204
+    },
+    {
+      "path": "components/admin/CohortFunnelAnalytics.tsx",
+      "uid": "e7650b77ba99f3bfba348fdbaf66ff26f8d6991c",
+      "mode": 33204
+    },
+    {
+      "path": "components/admin/EventTemplateManager.tsx",
+      "uid": "80514c9a3e31e982f23c47d9ad876a6965fc649e",
+      "mode": 33204
+    },
+    {
+      "path": "components/admin/ImageUpload.tsx",
+      "uid": "acf2e08811f4eee40e86b8cf13fc468935064ac6",
+      "mode": 33204
+    },
+    {
+      "path": "components/admin/LayoutManager.tsx",
+      "uid": "f9fa77fc16c7f2d430ba5c63cbe37552f0c3d85c",
+      "mode": 33204
+    },
+    {
+      "path": "components/admin/MultiEventAnalytics.tsx",
+      "uid": "da58cb882088d6862789524dd6d317af7f76e2c0",
+      "mode": 33204
+    },
+    {
+      "path": "components/admin/PaymentRecoveryQueue.tsx",
+      "uid": "93e79556021f30a3c444f4676952184b83445adc",
+      "mode": 33204
+    },
+    {
+      "path": "components/admin/PricingRules.tsx",
+      "uid": "0558bc79aff23c08d976aab0e09144b2ba1101e8",
+      "mode": 33204
+    },
+    {
+      "path": "components/admin/RegistrationFormBuilder.tsx",
+      "uid": "b1eed5cd00673d6bbdc181eeddbba146e1f0e2dc",
+      "mode": 33204
+    },
+    {
+      "path": "components/admin/ReminderManager.tsx",
+      "uid": "b9fb6cd3b2b8e09286529e6a1af6bfc464763ef7",
+      "mode": 33204
+    },
+    {
+      "path": "components/admin/RichTextEditor.tsx",
+      "uid": "e9b57705429e64d644743fee81ade47f5920b26d",
+      "mode": 33204
+    },
+    {
+      "path": "components/admin/SessionScheduler.tsx",
+      "uid": "e2e99d675b91696582f3c57147f5b058a23ff104",
+      "mode": 33204
+    },
+    {
+      "path": "components/admin/TicketTypeManager.tsx",
+      "uid": "a929576124a1b48166054d5bab9deb998acae1d4",
+      "mode": 33204
+    },
+    {
+      "path": "components/admin/UserManagement.tsx",
+      "uid": "fb863449545e755c652b640be9ff609cbb39c416",
+      "mode": 33204
+    },
+    {
+      "path": "components/icons.ts",
+      "uid": "4e983146b3dd995eda2a932cb5f31ca40ca877aa",
+      "mode": 33204
+    },
+    {
+      "path": "components/organizer/EventAttendees.tsx",
+      "uid": "45f2b6fdbc70be6ca027f48ee4c55bde4fbc1d5e",
+      "mode": 33204
+    },
+    {
+      "path": "components/organizer/EventReviews.tsx",
+      "uid": "6a02665b56d8330c151eaf65d3e9148c7d536ae5",
+      "mode": 33204
+    },
+    {
+      "path": "debug_api.js",
+      "uid": "1b20417e5df256825c58c162e1936faf16341867",
+      "mode": 33204
+    },
+    {
+      "path": "docs/00-project-overview.md",
+      "uid": "eba7dc8274458d1d2afd30c9992a7047033675f0",
+      "mode": 33204
+    },
+    {
+      "path": "docs/01-problem-and-objectives.md",
+      "uid": "abb09f65db34b1ba886d0f3f63313fcb7f952086",
+      "mode": 33204
+    },
+    {
+      "path": "docs/02-features.md",
+      "uid": "0b020abb0109d0a38cbfcf62072a749303e7ff74",
+      "mode": 33204
+    },
+    {
+      "path": "docs/03-tech-stack.md",
+      "uid": "c1cfeb3086bfbc43f2b4137c2e10832193a75423",
+      "mode": 33204
+    },
+    {
+      "path": "docs/04-repository-structure.md",
+      "uid": "b5a448e27513c0ceffaa44baf119e3804a7c8836",
+      "mode": 33204
+    },
+    {
+      "path": "docs/05-system-architecture.md",
+      "uid": "cd2284f9edf5876e976b82e081ad16ba41fc15ef",
+      "mode": 33204
+    },
+    {
+      "path": "docs/06-frontend-architecture.md",
+      "uid": "3bb9c5163517eb6edd8acb527ed0e53646df2bd8",
+      "mode": 33204
+    },
+    {
+      "path": "docs/07-backend-architecture.md",
+      "uid": "98af0a07313b21eadebf83cf7d0bd0121b4eda55",
+      "mode": 33204
+    },
+    {
+      "path": "docs/08-database.md",
+      "uid": "9fd76fd92fb76ff67889f9515820c2ad5ca84024",
+      "mode": 33204
+    },
+    {
+      "path": "docs/09-api-reference.md",
+      "uid": "b016fc87a7369b5cbae64c400842f2dc90f4c28a",
+      "mode": 33204
+    },
+    {
+      "path": "docs/10-authentication.md",
+      "uid": "2ce1d45c19e010056f0bda09c42367af1790f581",
+      "mode": 33204
+    },
+    {
+      "path": "docs/11-authorization.md",
+      "uid": "6622fadb5735a6dce096615d3ab28100fb3ad52e",
+      "mode": 33204
+    },
+    {
+      "path": "docs/12-security-audit.md",
+      "uid": "fa78546164bfbbde63af6f8b78d23c098a37dddf",
+      "mode": 33204
+    },
+    {
+      "path": "docs/13-data-flows.md",
+      "uid": "e9db67ba489bf474af6e1763c9ff9883bcd6ee90",
+      "mode": 33204
+    },
+    {
+      "path": "docs/14-ai-architecture.md",
+      "uid": "def4d2a551d304f6da2d0d029b66868b9e43a88c",
+      "mode": 33204
+    },
+    {
+      "path": "docs/15-integrations.md",
+      "uid": "dc899a1dc3ccc449a5f94fdf0c9a6ff7be991894",
+      "mode": 33204
+    },
+    {
+      "path": "docs/16-background-jobs.md",
+      "uid": "50bd27490a382ca41d82cd514eabb6cf5a30fbdc",
+      "mode": 33204
+    },
+    {
+      "path": "docs/17-state-management.md",
+      "uid": "a2c5432184e1d24159a8d8d9a79c674e56ad5d30",
+      "mode": 33204
+    },
+    {
+      "path": "docs/18-error-handling.md",
+      "uid": "c24f9800a4f9715c3838c5638d1df4c43d9198fb",
+      "mode": 33204
+    },
+    {
+      "path": "docs/19-testing.md",
+      "uid": "600154a6e7c8513d08a9d0e2653a32ab2e824298",
+      "mode": 33204
+    },
+    {
+      "path": "docs/20-performance.md",
+      "uid": "f9420d0bb1009b640c9f07fc918cdf8aa0b5b074",
+      "mode": 33204
+    },
+    {
+      "path": "docs/21-scalability.md",
+      "uid": "4aa5dad04afafcade0d005b5f1197a0dd197e0c3",
+      "mode": 33204
+    },
+    {
+      "path": "docs/22-reliability.md",
+      "uid": "efc67b2ea60ee0f86ad2e97a9893e2362d76e1dc",
+      "mode": 33204
+    },
+    {
+      "path": "docs/23-deployment.md",
+      "uid": "033df4cb75bc77c8419337ce2331be19b9ffe993",
+      "mode": 33204
+    },
+    {
+      "path": "docs/24-configuration.md",
+      "uid": "9c0e6a692cb74842f8ad2b7596489df66660551a",
+      "mode": 33204
+    },
+    {
+      "path": "docs/25-code-quality.md",
+      "uid": "78b21f2b5fec8b39b0f627d6845193f4a7a79271",
+      "mode": 33204
+    },
+    {
+      "path": "docs/26-bug-audit.md",
+      "uid": "7ebe9d7fe085bc569af2cbe9521bbfcaa881e028",
+      "mode": 33204
+    },
+    {
+      "path": "docs/27-technical-debt.md",
+      "uid": "39770a8044cd68af907d142c0582f27a4a35c93c",
+      "mode": 33204
+    },
+    {
+      "path": "docs/28-debugging-guide.md",
+      "uid": "9f9fa4f5a579d33a1c8b4bed3a0f7ecea253fdaf",
+      "mode": 33204
+    },
+    {
+      "path": "docs/29-extension-guide.md",
+      "uid": "67eef06fec6f4c485ec7eeb55a3cb85839e4efb9",
+      "mode": 33204
+    },
+    {
+      "path": "docs/30-learning-roadmap.md",
+      "uid": "414f470a7d8be4ae315651bc497580f017bc7d63",
+      "mode": 33204
+    },
+    {
+      "path": "docs/31-viva-questions.md",
+      "uid": "f1661fdd907d853714604e1f85ad6ef13d61014c",
+      "mode": 33204
+    },
+    {
+      "path": "docs/32-interview-questions.md",
+      "uid": "ae8bc8ce8326becb08c7396169f54a667c93bb4c",
+      "mode": 33204
+    },
+    {
+      "path": "docs/33-project-cheat-sheet.md",
+      "uid": "bca7d68c39b2bda61fd65ee2ac6a3d1c27f2afcb",
+      "mode": 33204
+    },
+    {
+      "path": "docs/EVENTHUB_COMPLETE_PROJECT_DOCUMENTATION.docx",
+      "uid": "075b7d2d54e64f29a67f00824a33c060fcc39dab",
+      "mode": 33204
+    },
+    {
+      "path": "docs/MASTER_PROJECT_DOCUMENTATION.md",
+      "uid": "8cd1629b59c5dc3b607e4de4efa42856bad60918",
+      "mode": 33204
+    },
+    {
+      "path": "docs/NEXT_RELEASE_CAPABILITY.md",
+      "uid": "59cda9f0bca161b64fdda3166f68d7d955f72eee",
+      "mode": 33204
+    },
+    {
+      "path": "docs/NOTEBOOKLM_MASTER_DOCUMENT.md",
+      "uid": "c83a075e8c41c1934cb7487ff77795057f8d1ab7",
+      "mode": 33204
+    },
+    {
+      "path": "docs/PROJECT_CHEAT_SHEET.md",
+      "uid": "c77cff85ca5841c6fc657d3f6745304e95d7364d",
+      "mode": 33204
+    },
+    {
+      "path": "eslint.config.mjs",
+      "uid": "cbf3d432624605a4b63bffb3c8310017e0adbcda",
+      "mode": 33204
+    },
+    {
+      "path": "events_output.json",
+      "uid": "e75edfe010de3acea893d68827392e996d2e1135",
+      "mode": 33204
+    },
+    {
+      "path": "hooks/useDraggable.ts",
+      "uid": "b9548acb2c67331d9c9d5f051b94cc50f6c92e28",
+      "mode": 33204
+    },
+    {
+      "path": "hooks/useOfflineCheckin.ts",
+      "uid": "9674309cf016ec9f997e31e4aa22cf71f86fbd0b",
+      "mode": 33204
+    },
+    {
+      "path": "hooks/useScanFeedback.ts",
+      "uid": "acad809de96e2f0cac248ff4d25481b2e28aef8f",
+      "mode": 33204
+    },
+    {
+      "path": "lib/api-helpers/index.ts",
+      "uid": "5a2385cdcf968dca23722cca2552ae71d63f45d1",
+      "mode": 33204
+    },
+    {
+      "path": "lib/api-helpers/schemas.ts",
+      "uid": "21634a6167bb84f4374e38ee00a1b7a28576cf33",
+      "mode": 33204
+    },
+    {
+      "path": "lib/attendee-segments.ts",
+      "uid": "0f42f8abe59635122d757835c6f8dcb0a7574e5f",
+      "mode": 33204
+    },
+    {
+      "path": "lib/auth.ts",
+      "uid": "3b0e82c5e25444a190d47a18375ae0d42b15d848",
+      "mode": 33204
+    },
+    {
+      "path": "lib/background-jobs.ts",
+      "uid": "2aa119be7b79873a7b723510b13334a9c3c1f119",
+      "mode": 33204
+    },
+    {
+      "path": "lib/calendar-utils.ts",
+      "uid": "e8aba7c015626f3044e081a4a636ac456b554fd6",
+      "mode": 33204
+    },
+    {
+      "path": "lib/certificate-generator.ts",
+      "uid": "d222659e216e165c77c3c538b8b70c4e02dbe657",
+      "mode": 33204
+    },
+    {
+      "path": "lib/certificate.ts",
+      "uid": "e9e1e50764fda5115daf25016ec3e7ddbe99b59e",
+      "mode": 33204
+    },
+    {
+      "path": "lib/checkin-policy.ts",
+      "uid": "0e7474b468d8bd4789fcc1b009248656c4cffa5d",
+      "mode": 33204
+    },
+    {
+      "path": "lib/clerk-role-utils.ts",
+      "uid": "a332d3f4483e401757bf0a5545c6ce7e21e5cb86",
+      "mode": 33204
+    },
+    {
+      "path": "lib/clerk-roles.ts",
+      "uid": "ddda3770f77217c4f8ddd5af1c9d308a1b166a7a",
+      "mode": 33204
+    },
+    {
+      "path": "lib/client-response.ts",
+      "uid": "158bd2478fc0fc4e8ff84322470536e15fbbb156",
+      "mode": 33204
+    },
+    {
+      "path": "lib/cron-auth.ts",
+      "uid": "5c6bffe01d58ae417963225a14c6c0f6396dc2bb",
+      "mode": 33204
+    },
+    {
+      "path": "lib/email.ts",
+      "uid": "ffe7b3dfc35613314bff26a6824e2e71bfea65f1",
+      "mode": 33204
+    },
+    {
+      "path": "lib/event-select.ts",
+      "uid": "5f8433e076fd4a3e72d9fcebad70f9739f86e65f",
+      "mode": 33204
+    },
+    {
+      "path": "lib/event-settings.ts",
+      "uid": "66c8e0705ed05dc45330890aa632985203349b49",
+      "mode": 33204
+    },
+    {
+      "path": "lib/event-templates.ts",
+      "uid": "a3aefaf7befc5bbb62bfb77995d3208dea6af69a",
+      "mode": 33204
+    },
+    {
+      "path": "lib/export.tsx",
+      "uid": "4d2f22d2b6d2efe8924bc7040611f313ee66a98e",
+      "mode": 33204
+    },
+    {
+      "path": "lib/job-handlers.ts",
+      "uid": "64dfe0e9a86c50c865466cf94e5a80093b61ed61",
+      "mode": 33204
+    },
+    {
+      "path": "lib/job-queue.ts",
+      "uid": "953211f669d75df3a768e93a44ec8a7e147cfd9f",
+      "mode": 33204
+    },
+    {
+      "path": "lib/job-worker.ts",
+      "uid": "156d8d99033c4bac79cc0eb94dd4518f812ff41a",
+      "mode": 33204
+    },
+    {
+      "path": "lib/logger.ts",
+      "uid": "83276203f196c3da85d1e3e266a596c6f3496613",
+      "mode": 33204
+    },
+    {
+      "path": "lib/offline-checkin.ts",
+      "uid": "6850344e6079f961ac1e0146caaf68b30126ef60",
+      "mode": 33204
+    },
+    {
+      "path": "lib/pagination.ts",
+      "uid": "5f9008706970d0fd9dac78d890d8c2db15e41c07",
+      "mode": 33204
+    },
+    {
+      "path": "lib/payment-reconciliation.ts",
+      "uid": "ee0f85133c225dc0d17bba02ef3343e62eeeac21",
+      "mode": 33204
+    },
+    {
+      "path": "lib/payment-recovery.ts",
+      "uid": "ed15e98ce5729c09933cd93fe696fc723f270296",
+      "mode": 33204
+    },
+    {
+      "path": "lib/pdf-generator.ts",
+      "uid": "cdcb2bc8b56fc489443ba7e51446f68891d3abde",
+      "mode": 33204
+    },
+    {
+      "path": "lib/pricing.ts",
+      "uid": "cc2df1cfdd91d39d307cf079ed09c025a2b712ee",
+      "mode": 33204
+    },
+    {
+      "path": "lib/prisma.ts",
+      "uid": "fefec8aa8dcc312f1cf24e7e3037549319bca6a5",
+      "mode": 33204
+    },
+    {
+      "path": "lib/qr-generator.ts",
+      "uid": "dce83b56e75880cc1642e0a6545f12e72bd38e82",
+      "mode": 33204
+    },
+    {
+      "path": "lib/qr-security.ts",
+      "uid": "adf0874e7097dbb69b0d5dcf3d7f568d6919c5ed",
+      "mode": 33204
+    },
+    {
+      "path": "lib/rate-limit.ts",
+      "uid": "1262f075885144967ba9230d57556076a8dd1537",
+      "mode": 33204
+    },
+    {
+      "path": "lib/registration-forms.ts",
+      "uid": "b6e20649dfb615e586dfd2fcf3f4d811b5486cc5",
+      "mode": 33204
+    },
+    {
+      "path": "lib/reminders.ts",
+      "uid": "566661cfd100b4c7c0e82516b4c7c1a50ac5b95d",
+      "mode": 33204
+    },
+    {
+      "path": "lib/sanitize-html.ts",
+      "uid": "f6b3aa78afa36b40d16a3c4cd527a00fd0117b0c",
+      "mode": 33204
+    },
+    {
+      "path": "lib/scan-payload.ts",
+      "uid": "b142b203c89014ee8172281df652aeeb839ab6b6",
+      "mode": 33204
+    },
+    {
+      "path": "lib/scanner-operations.ts",
+      "uid": "01eed2b96a3010ede8411c0225a9be83fbb29a9f",
+      "mode": 33204
+    },
+    {
+      "path": "lib/security-events.ts",
+      "uid": "abaed65019c84ef37ecdf30682ce5eea035836b6",
+      "mode": 33204
+    },
+    {
+      "path": "lib/sms.ts",
+      "uid": "7053828c2233dda9544a212be5403e8a985d46b4",
+      "mode": 33204
+    },
+    {
+      "path": "lib/store/defaults.ts",
+      "uid": "63c42af400e384d6fb3ad11fde09388dd5c68a86",
+      "mode": 33204
+    },
+    {
+      "path": "lib/store/index.tsx",
+      "uid": "ee5ec6c1004f8478578c1d774f0cc8cd3c9b7d8e",
+      "mode": 33204
+    },
+    {
+      "path": "lib/store/types.ts",
+      "uid": "63b772b098df59bac268e1a4cebf08830cfad0b9",
+      "mode": 33204
+    },
+    {
+      "path": "lib/ticket-access.ts",
+      "uid": "b8f45c4ab325474c7d809862037375dd6ed175c0",
+      "mode": 33204
+    },
+    {
+      "path": "lib/ticket-email.ts",
+      "uid": "416cf90dd47f2570221002089c978c573c4f24bd",
+      "mode": 33204
+    },
+    {
+      "path": "lib/ticket-lifecycle.ts",
+      "uid": "22a4e539e475e63a0fd33c69b3426269bb7b9ab9",
+      "mode": 33204
+    },
+    {
+      "path": "lib/ticket-security.ts",
+      "uid": "c1ea3b9034370814ff330d7c8f12b8b9f6f6c2da",
+      "mode": 33204
+    },
+    {
+      "path": "lib/ticket-types.ts",
+      "uid": "d22f00fea36bd446e1a474e9f36bf557bd542e0a",
+      "mode": 33204
+    },
+    {
+      "path": "lib/time-slots.ts",
+      "uid": "b58370d4831cba8a4f827053dd4e0c7dc49d7b0d",
+      "mode": 33204
+    },
+    {
+      "path": "lib/user-sync.ts",
+      "uid": "16149bdd8db2b920cbb2ab6d93eb30bad071f6aa",
+      "mode": 33204
+    },
+    {
+      "path": "lib/utils.ts",
+      "uid": "68032ed87e927d0b54310a0af36cfcdd30329b0c",
+      "mode": 33204
+    },
+    {
+      "path": "next-env.d.ts",
+      "uid": "915946e261450f4fb6aab2ca862c8b440b748240",
+      "mode": 33204
+    },
+    {
+      "path": "next.config.ts",
+      "uid": "fb0af7c399c420eddfd1e569a6d2fc7352002bfa",
+      "mode": 33204
+    },
+    {
+      "path": "output/playwright/ticket-purchase-verified.png",
+      "uid": "13c7c7fc0d9e51a7156b2a4b1e18f91cbb6ca23d",
+      "mode": 33204
+    },
+    {
+      "path": "package-lock.json",
+      "uid": "e7bd84973bc6282cd021619b3878ff32933ff86c",
+      "mode": 33204
+    },
+    {
+      "path": "package.json",
+      "uid": "4a2892792b5d9eac637a739cb3c57fb71ead5452",
+      "mode": 33204
+    },
+    {
+      "path": "playwright.config.ts",
+      "uid": "fafc6914dde6f643b8e0926077c6ad5ccf475bf4",
+      "mode": 33204
+    },
+    {
+      "path": "postcss.config.js",
+      "uid": "2ba9abcd343a6230738f543da7d8ec70f603e00a",
+      "mode": 33204
+    },
+    {
+      "path": "prisma/migrations/20260812000000_remove_unused_features/migration.sql",
+      "uid": "abce5304f1c025bdcad35667855c8b211cf69435",
+      "mode": 33204
+    },
+    {
+      "path": "prisma/migrations/20260901120000_add_segments_reminders_templates/migration.sql",
+      "uid": "41614636aa614cba944cd724fd43d20236abe0e6",
+      "mode": 33204
+    },
+    {
+      "path": "prisma/migrations/20260904100000_event_publication_payment_recovery/migration.sql",
+      "uid": "3efc3115941bd8ec9e176ea7ddbbaec64c3e91d8",
+      "mode": 33204
+    },
+    {
+      "path": "prisma/migrations/20260913120000_reliable_operations/migration.sql",
+      "uid": "122b508a0627d6b594c1025ae0b49c955c681f92",
+      "mode": 33204
+    },
+    {
+      "path": "prisma/migrations/checksums.json",
+      "uid": "01befd11ff92774bf4bfac30f6ec03cca042ea31",
+      "mode": 33204
+    },
+    {
+      "path": "prisma/migrations/migration_lock.toml",
+      "uid": "c48cd7bcd151cde4310aa8b315a8e909258fb4df",
+      "mode": 33204
+    },
+    {
+      "path": "prisma/schema.prisma",
+      "uid": "1ed3deffa1caad6c7ae045cb3d6ccb9c23d2bfb3",
+      "mode": 33204
+    },
+    {
+      "path": "prisma/seed.ts",
+      "uid": "ebeb35838a85bead993099d00ed47ba53220d6ca",
+      "mode": 33204
+    },
+    {
+      "path": "proxy.ts",
+      "uid": "0991e7e8d286785682d446d8b34beac8fd82dc9e",
+      "mode": 33204
+    },
+    {
+      "path": "scripts/apply-production-migrations.ts",
+      "uid": "1c4da6099ed94606f83f9b0780ef8c5f5f134070",
+      "mode": 33204
+    },
+    {
+      "path": "scripts/backfill-clerk-users.ts",
+      "uid": "d7f09919bc1abd97a37a069d81f6ff04fd62aa4d",
+      "mode": 33204
+    },
+    {
+      "path": "scripts/baseline-migrations.ts",
+      "uid": "2b1565215297acd25c3c0a04a9f9d7f524614f8e",
+      "mode": 33204
+    },
+    {
+      "path": "scripts/check-env.ts",
+      "uid": "95e900c925c4ceb0fadc3902a6c7d462f1ed4698",
+      "mode": 33204
+    },
+    {
+      "path": "scripts/check-migrations.ts",
+      "uid": "453383c66ed7b13d9346216dd17aeb105483196c",
+      "mode": 33204
+    },
+    {
+      "path": "scripts/check_event.ts",
+      "uid": "95fc0d2b7f4953766bba2f03bc0fe7d121493a8f",
+      "mode": 33204
+    },
+    {
+      "path": "scripts/insert_event.ts",
+      "uid": "48b14d405d896d9950e6143a3451d83cc41f9437",
+      "mode": 33204
+    },
+    {
+      "path": "scripts/insert_event_raw.ts",
+      "uid": "13207cdec5e4e43a1f003fd3d1635b4f23b1ecdf",
+      "mode": 33204
+    },
+    {
+      "path": "scripts/inspect_event_columns.ts",
+      "uid": "5cecfcf84cb86027e2e407daa574ae9c0275de34",
+      "mode": 33204
+    },
+    {
+      "path": "scripts/reconcile-sold-count.ts",
+      "uid": "7e4a23944f6f1543a66e78d1903fb852e951e0d1",
+      "mode": 33204
+    },
+    {
+      "path": "scripts/run-tests.ts",
+      "uid": "12a4eec6c0a5c309f79c28868c802f9ca072457a",
+      "mode": 33204
+    },
+    {
+      "path": "scripts/test-auth-routing.ts",
+      "uid": "a30a06032dd8950f6fe138a7d6dea3faf4514fe9",
+      "mode": 33204
+    },
+    {
+      "path": "scripts/test-database.ts",
+      "uid": "65a1929721155608faf1924b713dc3fbfef00bfc",
+      "mode": 33204
+    },
+    {
+      "path": "scripts/test-rate-limit.ts",
+      "uid": "c5d5f346cdbfea2d18dc788a9995a884dbd89686",
+      "mode": 33204
+    },
+    {
+      "path": "scripts/vercel-build.ts",
+      "uid": "38888b019b9ecc0331d1729f25a40f304586ebf9",
+      "mode": 33204
+    },
+    {
+      "path": "skills-lock.json",
+      "uid": "b06a39772f3e59faf269cebeb85bd138548f6133",
+      "mode": 33204
+    },
+    {
+      "path": "tailwind.config.ts",
+      "uid": "4443df2d52434e388f704f7b80aba56b8176a160",
+      "mode": 33204
+    },
+    {
+      "path": "tests/e2e/api-contracts.spec.ts",
+      "uid": "2159e83eeba1cc18a44db40aeb32b4f38b3e382b",
+      "mode": 33204
+    },
+    {
+      "path": "tests/e2e/public-pages.spec.ts",
+      "uid": "5ad402e0afdc4c0ba545ce12327bb9bf75d62ac5",
+      "mode": 33204
+    },
+    {
+      "path": "tsconfig.json",
+      "uid": "7f699a8b982962b6b957ee9244d0a6ead7cd4f11",
+      "mode": 33204
+    },
+    {
+      "path": "tsconfig.tsbuildinfo",
+      "uid": "58d56ccad9036cb1822cd5a5af8ce23e5a59ef1c",
+      "mode": 33204
+    },
+    {
+      "path": "types/index.ts",
+      "uid": "85920cf7923170029bccebbabe90710cf3aa29b6",
+      "mode": 33204
+    },
+    {
+      "path": "types/react-quill.d.ts",
+      "uid": "b0b1a26dbd43bf0cf15be255e095e21227c71894",
+      "mode": 33204
+    },
+    {
+      "path": "vercel.json",
+      "uid": "ebe4811f980f0384e31bccd9049745c4ab213f4c",
+      "mode": 33204
+    }
+  ],
+  "notes": [
+    "Recovered source files were verified against Vercel SHA-1 identifiers.",
+    "Generated output/ artifacts were not added to source control.",
+    "Canonical .gitignore was retained to protect credentials and build artifacts."
+  ]
+}

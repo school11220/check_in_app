@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "tsx scripts/run-tests.ts",
+    "test": "tsx scripts/run-tests.ts && tsx scripts/test-rate-limit.ts && tsx scripts/test-auth-routing.ts",
     "test:db": "tsx scripts/test-database.ts",
     "test:e2e": "playwright test",
     "ci": "npm run test && npm run typecheck && npm run lint && npm run build",
