@@ -1,0 +1,3 @@
+These unmodified Latin variable WOFF2 subsets are the Inter, Space Grotesk and JetBrains Mono fonts previously downloaded by next/font/google. They were copied from a successful local production build so that CI/deployments do not depend on Google Fonts URL formats or network availability. next/font/local retains the existing CSS variables and font-display behavior.
+
+Upstream families and SIL Open Font License texts: https://github.com/google/fonts/tree/main/ofl/inter, https://github.com/google/fonts/tree/main/ofl/spacegrotesk, https://github.com/google/fonts/tree/main/ofl/jetbrainsmono. Each family's license is included alongside its font. Other character sets use the existing system fallback.

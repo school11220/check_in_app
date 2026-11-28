@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { ToastProvider } from "@/components/Toaster";
 import { AppProvider } from "@/lib/store";
@@ -7,26 +7,10 @@ import InstallPrompt from "@/components/InstallPrompt";
 import { ClerkProvider } from "@clerk/nextjs";
 
 
-// Typography System
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["500", "600", "700"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains",
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["400", "500"],
-});
+// Self-host the same Latin variable fonts; builds need no Google Fonts fetch.
+const inter = localFont({ src: './fonts/inter-latin.woff2', variable: '--font-inter', weight: '100 900', display: 'swap' });
+const spaceGrotesk = localFont({ src: './fonts/space-grotesk-latin.woff2', variable: '--font-space-grotesk', weight: '300 700', display: 'swap' });
+const jetbrainsMono = localFont({ src: './fonts/jetbrains-mono-latin.woff2', variable: '--font-jetbrains', weight: '100 800', display: 'swap' });
 
 const metadataBase = (() => {
   try {
