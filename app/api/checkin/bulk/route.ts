@@ -9,7 +9,8 @@ import { manualCheckInAllowed } from '@/lib/checkin-policy';
 export async function POST(request: NextRequest) {
     try {
         const session = await getSession();
-        if (!session || !hasRole(session.user.role, CHECKIN_ROLES)) {
+        if (!session) return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+        if (!hasRole(session.user.role, CHECKIN_ROLES)) {
             return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 });
         }
 
@@ -60,7 +61,7 @@ export async function POST(request: NextRequest) {
                 const timestamp = new Date();
                 const updated = await prisma.$transaction(async (tx) => {
                     const updateResult = await tx.ticket.updateMany({
-                        where: { id: ticketId, checkedIn: false, status: { in: [...PAID_LIKE_STATUSES] } },
+                        where: { id: ticketId, eventId: ticket.eventId, checkedIn: false, status: { in: [...PAID_LIKE_STATUSES] } },
                         data: {
                             checkedIn: true,
                             checkedInAt: timestamp,

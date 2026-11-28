@@ -2,8 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Client } from 'pg';
 
-const migrationName = '20260913120000_reliable_operations';
-const migrationFile = join(process.cwd(), 'prisma', 'migrations', migrationName, 'migration.sql');
+const migrations = ['20260913120000_reliable_operations', '20261128090000_payment_settlements'];
 const markerTable = '_codex_release_migrations';
 
 function pooledConnectionString() {
@@ -37,17 +36,18 @@ async function main() {
       )
     `);
 
-    const existing = await client.query(`SELECT 1 FROM "${markerTable}" WHERE "name" = $1`, [migrationName]);
-    if (existing.rowCount) {
-      await client.query('COMMIT');
-      console.log(`Production migration already applied: ${migrationName}`);
-      return;
+    for (const migrationName of migrations) {
+      const existing = await client.query(`SELECT 1 FROM "${markerTable}" WHERE "name" = $1`, [migrationName]);
+      if (existing.rowCount) {
+        console.log(`Production migration already applied: ${migrationName}`);
+        continue;
+      }
+      const migrationFile = join(process.cwd(), 'prisma', 'migrations', migrationName, 'migration.sql');
+      await client.query(readFileSync(migrationFile, 'utf8'));
+      await client.query(`INSERT INTO "${markerTable}" ("name") VALUES ($1)`, [migrationName]);
+      console.log(`Applied production migration: ${migrationName}`);
     }
-
-    await client.query(readFileSync(migrationFile, 'utf8'));
-    await client.query(`INSERT INTO "${markerTable}" ("name") VALUES ($1)`, [migrationName]);
     await client.query('COMMIT');
-    console.log(`Applied production migration: ${migrationName}`);
   } catch (error) {
     await client.query('ROLLBACK').catch(() => undefined);
     throw error;

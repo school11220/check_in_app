@@ -58,6 +58,7 @@ export async function POST(request: NextRequest) {
                 email: newOwnerEmail.trim().toLowerCase(),
                 phone: typeof newOwnerPhone === 'string' && newOwnerPhone.trim() ? newOwnerPhone.trim() : null,
                 token: newToken,
+                userId: null,
             },
         });
         if (updateResult.count !== 1) {

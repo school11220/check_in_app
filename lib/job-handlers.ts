@@ -1,7 +1,8 @@
+import Razorpay from 'razorpay';
+import { settleCapturedPayment } from '@/lib/payment-settlement';
 import type { BackgroundJob } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { normalizeRazorpayWebhook } from '@/lib/payment-reconciliation';
-import { allocatePaidAmount } from '@/lib/pricing';
 
 type JobPayload = Record<string, unknown>;
 
@@ -22,28 +23,17 @@ async function reconcileRazorpayWebhook(job: BackgroundJob) {
     return;
   }
 
-  const tickets = await prisma.ticket.findMany({
-    where: { razorpayOrderId: normalized.orderId },
-    select: { id: true, eventId: true, status: true, ticketTypeId: true },
-  });
-  if (!tickets.length) throw new Error('No tickets found for Razorpay order');
-  const unpaid = tickets.filter((ticket) => !['paid', 'partially_refunded'].includes(ticket.status));
-  const total = normalized.amount || 0;
-
-  await prisma.$transaction(async (tx) => {
-    for (const [index, ticket] of unpaid.entries()) {
-      const amount = allocatePaidAmount(total, Math.max(1, unpaid.length), index);
-      await tx.ticket.update({ where: { id: ticket.id }, data: { status: 'paid', razorpayPaymentId: normalized.paymentId, amountPaid: amount, grossAmount: amount } });
-    }
-    if (unpaid.length) {
-      await tx.event.update({ where: { id: tickets[0].eventId }, data: { soldCount: { increment: unpaid.length } } });
-      const byType = new Map<string, number>();
-      for (const ticket of unpaid) if (ticket.ticketTypeId) byType.set(ticket.ticketTypeId, (byType.get(ticket.ticketTypeId) || 0) + 1);
-      for (const [ticketTypeId, count] of byType) await tx.ticketType.update({ where: { id: ticketTypeId }, data: { soldCount: { increment: count } } });
-    }
-    await tx.webhookEvent.update({ where: { id: webhook.id }, data: { status: 'processed', processedAt: new Date(), attempts: { increment: 1 }, lastError: null } });
-    await tx.paymentReconciliationAttempt.create({ data: { webhookEventId: webhook.id, orderId: normalized.orderId, paymentId: normalized.paymentId, outcome: unpaid.length ? 'settled' : 'already_settled' } });
-  });
+  if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) throw new Error('Payment reconciliation requires gateway credentials');
+  const gateway = new Razorpay({ key_id: process.env.RAZORPAY_KEY_ID, key_secret: process.env.RAZORPAY_KEY_SECRET });
+  const paymentId = normalized.paymentId || (await gateway.orders.fetchPayments(normalized.orderId)).items.find(payment => payment.status === 'captured')?.id;
+  if (!paymentId) throw new Error('Captured payment has not arrived yet');
+  const payment = await gateway.payments.fetch(paymentId);
+  const order = await gateway.orders.fetch(normalized.orderId);
+  const result = await settleCapturedPayment(payment, order);
+  await prisma.$transaction([
+    prisma.webhookEvent.update({ where: { id: webhook.id }, data: { status: 'processed', processedAt: new Date(), attempts: { increment: 1 }, lastError: null } }),
+    prisma.paymentReconciliationAttempt.create({ data: { webhookEventId: webhook.id, orderId: normalized.orderId, paymentId, outcome: result.paidNowCount ? 'settled' : 'already_settled' } }),
+  ]);
 }
 
 export async function handleBackgroundJob(job: BackgroundJob) {

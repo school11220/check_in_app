@@ -153,7 +153,7 @@ export async function POST(req: NextRequest) {
     } else if (timedToken && ticket.token) {
       // Timed QR token (enhanced security with expiry + replay protection)
       const qrResult = verifyTimedQRToken(timedToken, ticket.token);
-      if (!qrResult.valid) {
+      if (!qrResult.valid || qrResult.ticketId !== ticketId) {
         await logSecurityEvent(req, {
           type: 'invalid_checkin_token',
           key: invalidTicketKey,
@@ -233,7 +233,7 @@ export async function POST(req: NextRequest) {
 
       const updatedTicket = await prisma.$transaction(async (tx) => {
         const updateResult = await tx.ticket.updateMany({
-          where: { id: ticketId, checkedIn: true },
+          where: { id: ticketId, checkedIn: true, eventId: ticket.eventId, token: ticket.token, status: { in: [...PAID_LIKE_STATUSES] } },
           data: { checkedIn: false, checkedInAt: null, checkedInBy: null },
         });
 
@@ -300,7 +300,7 @@ export async function POST(req: NextRequest) {
             lastCheckIn: latestCheckIn,
           }
         },
-        { status: 400 }
+        { status: 409 }
       );
     }
 
@@ -328,6 +328,8 @@ export async function POST(req: NextRequest) {
         where: {
           id: ticketId,
           checkedIn: false,
+          token: ticket.token,
+          eventId: ticket.eventId,
           status: { in: [...PAID_LIKE_STATUSES] },
         },
         data: {
@@ -388,13 +390,13 @@ export async function POST(req: NextRequest) {
               lastCheckIn: latestCheckIn,
             }
           },
-          { status: 400 }
+          { status: 409 }
         );
       }
 
       return NextResponse.json<CheckInResponse>(
-        { success: false, message: `Ticket payment is ${latestTicket?.status || ticket.status}` },
-        { status: 400 }
+        { success: false, message: 'Ticket changed during check-in. Scan the current ticket again.' },
+        { status: 409 }
       );
     }
 

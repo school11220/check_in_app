@@ -21,7 +21,7 @@ async function main() {
     URL,
     require: (name: string) => {
       if (name === 'next/server') return { NextResponse };
-      if (name === '@/lib/clerk-roles') return { resolveRole };
+      if (name === '@/lib/app-user') return { getAppUser: async () => { lookups += 1; return { role: resolveRole(orgRole, role) }; } };
       if (name === '@clerk/nextjs/server') return {
         clerkMiddleware: (handler: unknown) => handler,
         createRouteMatcher: (routes: string[]) => (request: NextRequest) => routes.some(route =>
@@ -53,7 +53,10 @@ async function main() {
   assert.equal(await location('/unauthorized'), 'https://eventhub.example/checkin');
   role = 'ADMIN';
   orgRole = 'org:member';
-  assert.equal(await location('/admin'), 'https://eventhub.example/unauthorized', 'organization restrictions must still apply');
+  assert.equal(await location('/admin'), null, 'organization membership cannot override application access');
+  role = 'SCANNER';
+  orgRole = 'org:admin';
+  assert.equal(await location('/admin'), 'https://eventhub.example/checkin', 'organization admin cannot elevate application permissions');
   userId = null;
   assert.equal(await location('/admin'), 'https://eventhub.example/login');
   assert.equal(await location('/unauthorized'), null);

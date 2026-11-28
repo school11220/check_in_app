@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import CheckinPage from '@/app/checkin/page';
+import CheckinPage from '@/components/CheckinPage';
 
 const VALID_TABS = ['scanner', 'history', 'guestlist', 'stats'] as const;
 type CheckinTab = typeof VALID_TABS[number];

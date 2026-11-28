@@ -1,7 +1,6 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
-import { clerkClient } from '@clerk/nextjs/server';
-import { resolveRole } from '@/lib/clerk-roles';
+import { getAppUser } from '@/lib/app-user';
 
 // Define protected routes
 const isAdminRoute = createRouteMatcher(['/admin(.*)']);
@@ -16,7 +15,7 @@ const isUnauthorizedRoute = createRouteMatcher(['/unauthorized']);
 const CHECKIN_ALLOWED_ROLES = ['ADMIN', 'ORGANIZER', 'ORGANISER', 'SCANNER'];
 
 export default clerkMiddleware(async (auth, request) => {
-    const { userId, orgRole } = await auth();
+    const { userId } = await auth();
 
     // Recheck roles on /unauthorized so newly authorized users can recover.
     if (isSSOCallback(request) || isApiRoute(request)) {
@@ -31,15 +30,16 @@ export default clerkMiddleware(async (auth, request) => {
         return NextResponse.next();
     }
 
-    // Fetch fresh user data directly from Clerk API
+    if (!isAdminRoute(request) && !isOrganizerRoute(request) && !isCheckinRoute(request) && !isLoginRoute(request) && !isUnauthorizedRoute(request)) return NextResponse.next();
+
+    // Fetch current application permissions
     // Default role is now 'UNAUTHORIZED' instead of 'SCANNER'
     let role = 'UNAUTHORIZED';
     try {
-        const client = await clerkClient();
-        const user = await client.users.getUser(userId);
-        role = resolveRole(orgRole, user.publicMetadata?.role);
+        role = (await getAppUser(userId)).role;
     } catch (error) {
-        console.error('Failed to fetch user from Clerk:', error);
+        console.error('Failed to resolve application access:', error);
+        return new NextResponse('Sign-in is temporarily unavailable. Please retry.', { status: 503 });
     }
 
     // If unauthorized, redirect to unauthorized page (unless already there)

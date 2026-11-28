@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import AdminPage from '@/app/admin/page';
+import AdminPage from '@/components/AdminPage';
 
 type AdminTabId =
     | 'events' | 'attendees' | 'analytics' | 'reviews' | 'sessions'

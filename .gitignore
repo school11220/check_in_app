@@ -49,3 +49,6 @@ prisma/*.db-journal
 
 # generated
 /app/generated/prisma
+
+# Local recovery and verification artifacts
+/output/

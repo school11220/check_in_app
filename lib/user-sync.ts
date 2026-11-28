@@ -1,5 +1,6 @@
 import { clerkClient } from '@clerk/nextjs/server';
 import { prisma } from '@/lib/prisma';
+import { normalizeLegacyRole } from '@/lib/clerk-role-utils';
 
 function getPrimaryEmail(clerkUser: any): string | null {
   const primaryId = clerkUser.primaryEmailAddressId;
@@ -11,7 +12,7 @@ function getPrimaryEmail(clerkUser: any): string | null {
 }
 
 function mapRole(clerkUser: any): string {
-  return (clerkUser.publicMetadata?.role as string) || 'UNAUTHORIZED';
+  return normalizeLegacyRole(clerkUser.publicMetadata?.role);
 }
 
 function mapAssignedEventIds(clerkUser: any): string[] {
@@ -36,9 +37,9 @@ export async function upsertUserFromClerk(clerkUser: any) {
       lastName,
       name: fullName,
       imageUrl: clerkUser.imageUrl || null,
-      role: mapRole(clerkUser),
-      assignedEventIds: mapAssignedEventIds(clerkUser),
-      isActive: true,
+      ...(clerkUser.publicMetadata?.role != null ? { role: mapRole(clerkUser) } : {}),
+      ...(clerkUser.publicMetadata?.assignedEventIds != null ? { assignedEventIds: mapAssignedEventIds(clerkUser) } : {}),
+      // Refreshing a profile cannot reactivate a suspended account.
     },
     create: {
       id: clerkUser.id,

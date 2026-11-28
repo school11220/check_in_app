@@ -577,3 +577,12 @@ model CertificateTemplate {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+// One receipt per provider payment and purchase, shared by callback and webhook.
+model PaymentSettlement {
+  paymentId String @id
+  orderId String @unique
+  amount Int
+  currency String
+  createdAt DateTime @default(now())
+}

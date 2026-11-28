@@ -9,7 +9,7 @@ import { randomUUID } from 'node:crypto';
 export async function POST(request: NextRequest) {
   const raw = await request.text();
   const signature = request.headers.get('x-razorpay-signature') || '';
-  const secret = process.env.RAZORPAY_WEBHOOK_SECRET || process.env.RAZORPAY_KEY_SECRET;
+  const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
   if (!secret) return NextResponse.json({ success: false, error: 'Webhook not configured', code: 'CONFIGURATION_ERROR' }, { status: 503 });
   const expected = crypto.createHmac('sha256', secret).update(raw).digest('hex');
   if (!signature || !timingSafeStringEqual(expected, signature)) return NextResponse.json({ success: false, error: 'Invalid webhook signature', code: 'AUTHORIZATION_ERROR' }, { status: 401 });

@@ -17,6 +17,6 @@ export function normalizeLegacyRole(role: unknown): AppRole {
   return 'UNAUTHORIZED';
 }
 
-export function resolveRole(orgRole: string | null | undefined, legacyRole: unknown): AppRole {
-  return orgRole ? normalizeOrganizationRole(orgRole) || 'UNAUTHORIZED' : normalizeLegacyRole(legacyRole);
+export function resolveRole(_orgRole: string | null | undefined, applicationRole: unknown): AppRole {
+  return normalizeLegacyRole(applicationRole);
 }

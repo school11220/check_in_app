@@ -1,15 +1,16 @@
 import { NextResponse } from 'next/server';
 import { clerkClient } from '@clerk/nextjs/server';
-import { clerkRoleKey, getCurrentClerkRole, normalizeLegacyRole } from '@/lib/clerk-roles';
+import { getCurrentClerkRole, normalizeLegacyRole } from '@/lib/clerk-roles';
 import { paginationMeta, parsePagination } from '@/lib/pagination';
 import { upsertUserFromClerk } from '@/lib/user-sync';
+import { prisma } from '@/lib/prisma';
 
 // POST: Create a new user in Clerk with role
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
     try {
-        const { userId, orgId, role: currentRole } = await getCurrentClerkRole();
+        const { userId, role: currentRole } = await getCurrentClerkRole();
         if (!userId) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
@@ -42,21 +43,6 @@ export async function POST(request: Request) {
                 const [firstName, ...lastName] = name.trim().split(/\s+/);
                 updatedUser = await client.users.updateUser(updatedUser.id, { firstName, lastName: lastName.join(' ') });
             }
-            if (orgId) {
-                try {
-                    await client.organizations.updateOrganizationMembership({
-                        organizationId: orgId,
-                        userId: existingUsers.data[0].id,
-                        role: clerkRoleKey(appRole),
-                    });
-                } catch {
-                    await client.organizations.createOrganizationMembership({
-                        organizationId: orgId,
-                        userId: existingUsers.data[0].id,
-                        role: clerkRoleKey(appRole),
-                    });
-                }
-            }
             // Keep the local mirror current without waiting for webhook delivery.
             await upsertUserFromClerk(updatedUser);
             return NextResponse.json({
@@ -67,18 +53,6 @@ export async function POST(request: Request) {
         }
 
         const redirectUrl = `${new URL(request.url).origin}/login`;
-        if (orgId) {
-            const invitation = await client.organizations.createOrganizationInvitation({
-                organizationId: orgId,
-                inviterUserId: userId,
-                emailAddress: email,
-                role: clerkRoleKey(appRole),
-                redirectUrl,
-                publicMetadata: { assignedEventIds: assignedEventIds || [], name: name || '' },
-                expiresInDays,
-            });
-            return NextResponse.json({ success: true, message: 'Secure organization invitation sent', invitationId: invitation.id });
-        }
         const invitation = await client.invitations.createInvitation({
             emailAddress: email,
             redirectUrl,
@@ -98,7 +72,7 @@ export async function POST(request: Request) {
 // GET: List all Clerk users with their roles
 export async function GET(request: Request) {
     try {
-        const { userId, orgId, role: currentRole } = await getCurrentClerkRole();
+        const { userId, role: currentRole } = await getCurrentClerkRole();
         if (!userId) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
@@ -111,27 +85,6 @@ export async function GET(request: Request) {
         const { searchParams } = new URL(request.url);
         const { page, pageSize, skip } = parsePagination(searchParams);
         const q = (searchParams.get('q') || '').trim();
-        if (orgId) {
-            const matchedUsers = q ? await client.users.getUserList({ query: q, organizationId: [orgId], limit: pageSize, offset: skip }) : null;
-            const memberships = await client.organizations.getOrganizationMembershipList({ organizationId: orgId, limit: pageSize, offset: matchedUsers ? 0 : skip, ...(matchedUsers ? { userId: matchedUsers.data.map(user => user.id) } : {}) });
-            const formattedMembers = await Promise.all(memberships.data.map(async membership => {
-                const memberId = membership.publicUserData?.userId;
-                const user = memberId ? await client.users.getUser(memberId) : null;
-                return {
-                    id: memberId || membership.id,
-                    email: user?.emailAddresses[0]?.emailAddress || membership.publicUserData?.identifier || '',
-                    name: `${membership.publicUserData?.firstName || ''} ${membership.publicUserData?.lastName || ''}`.trim() || 'Unknown',
-                    role: normalizeLegacyRole(membership.role.replace(/^org:/, '')),
-                    assignedEventIds: (user?.publicMetadata?.assignedEventIds as string[]) || [],
-                    createdAt: membership.createdAt,
-                    lastActiveAt: user?.lastActiveAt ? new Date(user.lastActiveAt).toISOString() : null,
-                    lastSignInAt: user?.lastSignInAt ? new Date(user.lastSignInAt).toISOString() : null,
-                    accountStatus: user?.banned ? 'banned' : user?.locked ? 'locked' : 'active',
-                    membershipActivityStatus: user?.lastActiveAt && Date.now() - user.lastActiveAt < 30 * 86400000 ? 'active' : 'inactive',
-                };
-            }));
-            return NextResponse.json({ items: formattedMembers, pagination: paginationMeta(page, pageSize, matchedUsers?.totalCount ?? memberships.totalCount) });
-        }
 
         const users = await client.users.getUserList({ limit: pageSize, offset: skip, ...(q ? { query: q } : {}) });
 
@@ -159,7 +112,7 @@ export async function GET(request: Request) {
 // DELETE: Remove a user from Clerk
 export async function DELETE(request: Request) {
     try {
-        const { userId: currentUserId, orgId, role: currentRole } = await getCurrentClerkRole();
+        const { userId: currentUserId, role: currentRole } = await getCurrentClerkRole();
         if (!currentUserId) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
@@ -181,11 +134,8 @@ export async function DELETE(request: Request) {
             return NextResponse.json({ error: 'Cannot delete your own account' }, { status: 400 });
         }
 
-        if (orgId) {
-            await client.organizations.deleteOrganizationMembership({ organizationId: orgId, userId: userIdToDelete });
-        } else {
-            await client.users.deleteUser(userIdToDelete);
-        }
+        await prisma.user.updateMany({ where: { id: userIdToDelete }, data: { isActive: false, role: 'UNAUTHORIZED', assignedEventIds: [] } });
+        await client.users.deleteUser(userIdToDelete);
 
         return NextResponse.json({ success: true, message: 'User deleted' });
 

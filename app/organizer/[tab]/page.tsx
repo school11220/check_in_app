@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import OrganizerDashboard from '@/app/organizer/page';
+import OrganizerDashboard from '@/components/OrganizerDashboard';
 
 const VALID_TABS = ['overview', 'events', 'schedule', 'attendees', 'segments', 'reminders', 'templates', 'reviews'] as const;
 type OrganizerTab = typeof VALID_TABS[number];

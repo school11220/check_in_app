@@ -7,6 +7,7 @@ import { generateTicketToken } from '@/lib/ticket-security';
 import { EVENT_WITH_PRICING_SELECT, EVENT_SELECT } from '@/lib/event-select';
 import { sendTicketEmail } from '@/lib/ticket-email';
 import { quoteTicketType } from '@/lib/ticket-types';
+import { quotedTicketAmount } from '@/lib/payment-settlement';
 
 // Validate Razorpay credentials on startup
 const ENV_RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID;
@@ -150,6 +151,16 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'Ticket quantity mismatch' }, { status: 400 });
         }
 
+        // A retry reuses the frozen quote instead of replacing a live order.
+        const existingOrderIds = new Set(tickets.map(ticket => ticket.razorpayOrderId));
+        if (tickets.some(ticket => ticket.razorpayOrderId)) {
+            if (existingOrderIds.size !== 1 || !primaryTicket.razorpayOrderId) return NextResponse.json({ error: 'Tickets already belong to different orders' }, { status: 409 });
+            const existing = await getRazorpayInstance().orders.fetch(primaryTicket.razorpayOrderId);
+            const expected = tickets.reduce((sum, ticket) => sum + quotedTicketAmount(ticket), 0);
+            if (existing.currency !== 'INR' || Number(existing.amount) !== expected) return NextResponse.json({ error: 'Existing order quote does not match' }, { status: 409 });
+            return NextResponse.json({ orderId: existing.id, amount: existing.amount, currency: existing.currency, keyId: ENV_RAZORPAY_KEY_ID, quantity: ticketCount, reused: true });
+        }
+
         if (primaryTicket.TicketType) {
             try { quoteTicketType(primaryTicket.TicketType, ticketCount, Math.max(0, primaryTicket.Event.capacity - paidTicketCount)); }
             catch (reason) { return NextResponse.json({ error: reason instanceof Error ? reason.message : 'Ticket type is unavailable' }, { status: 409 }); }
@@ -159,7 +170,7 @@ export async function POST(request: NextRequest) {
         const promo = await validatePromoForOrder(promoCode, eventId, ticketCount, primaryTicket.email);
         const discountAmount = calculatePromoDiscount(subtotal, promo);
         const orderAmount = subtotal - discountAmount;
-        if (orderAmount < 0) {
+        if (!Number.isSafeInteger(orderAmount) || orderAmount < 0) {
             return NextResponse.json({ error: 'Invalid order amount' }, { status: 400 });
         }
 
@@ -171,7 +182,7 @@ export async function POST(request: NextRequest) {
                 for (let index = 0; index < tickets.length; index++) {
                     const ticket = tickets[index];
                     const updateResult = await tx.ticket.updateMany({
-                        where: { id: ticket.id, status: 'pending' },
+                        where: { id: ticket.id, status: 'pending', razorpayOrderId: null },
                         data: {
                             status: 'paid',
                             razorpayOrderId: freeOrderId,
@@ -185,7 +196,8 @@ export async function POST(request: NextRequest) {
                         },
                     });
 
-                    if (updateResult.count === 1) paidNow.push(ticket);
+                    if (updateResult.count !== 1) throw createRequestError('Ticket changed during checkout. Please retry.', 409);
+                    paidNow.push(ticket);
                 }
 
                 if (paidNow.length > 0) {
@@ -326,17 +338,15 @@ export async function POST(request: NextRequest) {
             },
         });
 
-        await prisma.$transaction(
-            tickets.map((ticket, index) => prisma.ticket.update({
-                where: { id: ticket.id },
-                data: {
-                    razorpayOrderId: order.id,
-                    promoCodeId: promo?.code || null,
-                    grossAmount: unitPrice,
-                    discountAmount: allocatePaidAmount(discountAmount, ticketCount, index),
-                },
-            }))
-        );
+        await prisma.$transaction(async tx => {
+            for (let index = 0; index < tickets.length; index++) {
+                const changed = await tx.ticket.updateMany({
+                    where: { id: tickets[index].id, status: 'pending', razorpayOrderId: null },
+                    data: { razorpayOrderId: order.id, promoCodeId: promo?.code || null, grossAmount: unitPrice, discountAmount: allocatePaidAmount(discountAmount, ticketCount, index) },
+                });
+                if (changed.count !== 1) throw createRequestError('Ticket was assigned to another order. Please retry.', 409);
+            }
+        });
 
         return NextResponse.json({
             orderId: order.id,

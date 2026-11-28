@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "tsx scripts/run-tests.ts && tsx scripts/test-rate-limit.ts && tsx scripts/test-auth-routing.ts",
+    "test": "tsx scripts/run-tests.ts && tsx scripts/test-rate-limit.ts && tsx scripts/test-auth-routing.ts && tsx scripts/test-security-boundaries.ts",
     "test:db": "tsx scripts/test-database.ts",
     "test:e2e": "playwright test",
     "ci": "npm run test && npm run typecheck && npm run lint && npm run build",
@@ -25,7 +25,10 @@
     "reconcile:sold-count": "tsx scripts/reconcile-sold-count.ts",
     "check:env": "tsx scripts/check-env.ts",
     "predev": "npm run check:env",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "check:secrets": "tsx scripts/check-secrets.ts",
+    "test:payments:db": "tsx scripts/test-payment-database.ts",
+    "deploy:production": "tsx scripts/deploy-production.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.39.7",

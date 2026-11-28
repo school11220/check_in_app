@@ -28,7 +28,7 @@ export function verifyTimedQRToken(
 ): { valid: boolean; ticketId: string; reason?: string } {
   try {
     const parts = qrData.split(':');
-    if (parts.length < 5) {
+    if (parts.length !== 5) {
       return { valid: false, ticketId: '', reason: 'Invalid QR format' };
     }
     const [ticketId, token, timestamp, nonce, hmac] = parts;
@@ -52,7 +52,9 @@ export function verifyTimedQRToken(
     }
 
     // Check expiration
+    if (!/^[0-9a-z]+$/.test(timestamp)) return { valid: false, ticketId, reason: 'Invalid QR timestamp' };
     const ts = parseInt(timestamp, 36);
+    if (!Number.isSafeInteger(ts)) return { valid: false, ticketId, reason: 'Invalid QR timestamp' };
     const age = Date.now() - ts;
     if (age < -30_000 || age > QR_TOKEN_TTL_MS) {
       return { valid: false, ticketId, reason: 'QR code expired - refresh and try again' };
