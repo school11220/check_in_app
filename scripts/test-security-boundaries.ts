@@ -102,6 +102,17 @@ async function main() {
   assert.equal(cas.token, 'secret', 'transfer during scan invalidates old token atomically');
   assert.equal(cas.eventId, 'event');
   assert.equal(cas.checkedIn, false);
+  let transferUpdate: any;
+  const transfer = load('app/api/tickets/transfer/route.ts', { ...mocks,
+    '@/lib/ticket-access': { authorizeTicketAccess: async () => ({ allowed: true }) },
+    '@/lib/prisma': { prisma: { ticket: { findUnique: async () => checkTicket, updateMany: async (args: any) => { transferUpdate = args; return { count: 1 }; } }, auditLog: { create: async () => {} } } },
+  });
+  assert.equal((await transfer.POST(request({ ticketId: 'ticket', token: 'secret', newOwnerName: 'New owner', newOwnerEmail: 'new@example.com' }))).status, 200);
+  assert.equal(transferUpdate.data.userId, null, 'previous account loses access after transfer');
+  assert.notEqual(transferUpdate.data.token, 'secret');
+  assert.equal(transferUpdate.where.token, 'secret');
+  assert.equal(transferUpdate.where.checkedIn, false);
+
   console.log('Security boundary regressions passed (role sync, API access, pricing, capture/replay, check-in).');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

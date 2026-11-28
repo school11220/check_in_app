@@ -5,7 +5,7 @@ The running application belongs to `school11220/check_in_app`. The original revi
 | Request | Implementation |
 | --- | --- |
 | 1. Recover deployed source | Recovery commit and manifest preserve production source and provenance. `/api/release` reports the built commit. The staged production deploy script requires a clean commit. |
-| 2. Replace browser-only authentication | Retain canonical Clerk authentication. Page gates, API sessions and dashboard UI use the same server-resolved application permissions. No local-storage staff grant. |
+| 2. Replace browser-only authentication | Retain canonical Clerk authentication. Page gates, API sessions and dashboard UI use the same server-resolved application permissions. No local-storage staff grant. PWA runtime caching is limited to static assets, excluding account/API responses and staff pages. |
 | 3. Protect privileged APIs | Retain canonical route authorization. Remove fallback that granted access after failed database sync. Organization membership cannot elevate application roles. Disabled database users remain disabled during Clerk sync; missing metadata preserves explicit database roles and event assignments. Explicit UNAUTHORIZED metadata revokes access. |
 | 4. Remove exposed values | Replace environment-example credentials with placeholders and add a source-only credential scan to CI. Separate cleanup PR: https://github.com/shivam2931120/EventHub/pull/1. Provider revocation and Git-history cleanup are NOT completed. |
 | 5. Server-owned pricing | Retain pending-only registration and server-side quote calculation. Existing payment orders keep their frozen quote. Client `isFree`, `status`, and `amount` cannot issue paid tickets. Concurrent free checkout now fails if its ticket changed. |
@@ -17,7 +17,7 @@ The running application belongs to `school11220/check_in_app`. The original revi
 
 `npm test` covers recovered application tests, Redis outage behavior, role routing and new security regressions. The new boundary suite exercises actual TypeScript modules with mocked providers/database: inactive users, missing metadata, organization escalation, failed sync, privileged API authentication, client-controlled free/payment fields, captured payment checks, replay, refunded orders, and admission conflicts. It does not prove PostgreSQL concurrency by itself.
 
-`npm run test:payments:db` exercises concurrent settlement, unique receipts, paid-ticket counts and transaction rollback against a disposable local PostgreSQL database. CI creates PostgreSQL 16 and runs it after `prisma db push`. This test refuses remote database hosts and requires `TEST_DATABASE_URL`.
+`npm run test:payments:db` exercises concurrent settlement, unique receipts, paid-ticket counts and transaction rollback against a disposable local PostgreSQL database. CI creates PostgreSQL 16 and runs it after `prisma db push`. This test refuses remote database hosts and requires `TEST_DATABASE_URL`. The PostgreSQL tests passed in GitHub Actions after correcting the advisory-lock query to return a Prisma-supported value.
 
 Type checking, production compilation, lint (existing warnings), migration checksums and source credential scanning are checked separately. No real charge, refund, provider key rotation or browser Google sign-in is simulated by these unit tests.
 

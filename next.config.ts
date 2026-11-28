@@ -5,6 +5,17 @@ import withPWAInit from "@ducanh2912/next-pwa";
 
 const withPWA = withPWAInit({
   dest: "public",
+  cacheStartUrl: false,
+  cacheOnFrontEndNav: false,
+  // Cache static assets only. Staff pages and account/API responses must use
+  // current server authorization rather than a previous session's cached data.
+  workboxOptions: {
+    runtimeCaching: [{
+      urlPattern: ({ url, sameOrigin, request }) => sameOrigin && !url.pathname.startsWith('/api/') && request.destination !== 'document' && /\.(?:js|css|woff2?|png|jpe?g|svg|ico|webp)$/.test(url.pathname),
+      handler: 'StaleWhileRevalidate',
+      options: { cacheName: 'public-static-assets', expiration: { maxEntries: 128, maxAgeSeconds: 86400 } },
+    }],
+  },
   // Only enable PWA in production to avoid issues during development
   disable: process.env.NODE_ENV === "development",
 });
