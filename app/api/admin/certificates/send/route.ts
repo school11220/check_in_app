@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { auth, clerkClient } from '@clerk/nextjs/server';
+import { auth } from '@clerk/nextjs/server';
 import { sendCertificateEmail } from '@/lib/ticket-email';
 import { PAID_LIKE_STATUSES } from '@/lib/ticket-lifecycle';
+import { enforceRateLimit } from '@/lib/rate-limit';
 import { getCurrentClerkRole } from '@/lib/clerk-roles';
 
 export async function POST(req: NextRequest) {
@@ -18,8 +19,11 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
         }
 
+        const limited = await enforceRateLimit(req, 'certificate-bulk', { requests: 3, window: '1 m' }, userId);
+        if (limited) return limited;
         const { eventId, filter = 'checked-in', limit = 50 } = await req.json();
 
+        if (!['checked-in', 'all'].includes(filter) || !Number.isInteger(limit) || limit < 1 || limit > 100) return NextResponse.json({ error: 'Invalid filter or batch size' }, { status: 400 });
         if (!eventId) {
             return NextResponse.json({ error: 'Event ID is required' }, { status: 400 });
         }
@@ -69,7 +73,7 @@ export async function POST(req: NextRequest) {
             try {
                 if (!ticket.email) continue;
 
-                await sendCertificateEmail({
+                const delivery = await sendCertificateEmail({
                     to: ticket.email,
                     ticketId: ticket.id,
                     token: ticket.token || ticket.id,
@@ -83,6 +87,8 @@ export async function POST(req: NextRequest) {
                     emailStyles,
                     certificateTemplate: template || undefined
                 });
+
+                if (!delivery.success) throw new Error('Certificate email was not accepted by the mail service');
 
                 // Update status
                 await prisma.ticket.update({

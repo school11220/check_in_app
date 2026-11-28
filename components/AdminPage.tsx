@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
+import ReviewModeration from '@/components/admin/ReviewModeration';
+import EngagementManager from '@/components/admin/EngagementManager';
 import { useApp, CATEGORY_COLORS, Event, ScheduleItem, Speaker, Sponsor, TeamMember, TeamRole, ROLE_PERMISSIONS, SiteSettings, Festival, PromoCode, Announcement, NavLink, CustomPage, ThemeSettings, DEFAULT_THEME } from '@/lib/store';
 import { useToast } from '@/components/Toaster';
 import { readJsonResponse } from '@/lib/client-response';
@@ -167,17 +169,7 @@ export default function AdminPage({ defaultTab }: { defaultTab?: AdminTabKey } =
 
         setIsSavingTicketDesign(true);
         try {
-            const response = await fetch('/api/settings', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ siteSettings: ticketDraft }),
-            });
-            const result = await response.json().catch(() => ({}));
-            if (!response.ok || !result.success) {
-                throw new Error(result.error || 'Failed to save ticket design');
-            }
-
-            updateSiteSettings(ticketDraft);
+            if (!(await updateSiteSettings(ticketDraft))) throw new Error('Ticket design was not saved');
             setHasUnsaved(false);
             showToast('Ticket design saved successfully', 'success');
         } catch (error) {
@@ -403,6 +395,7 @@ export default function AdminPage({ defaultTab }: { defaultTab?: AdminTabKey } =
                 </div>
 
                 {/* Growth Tab (Merged Pricing & Promo) */}
+                {activeTab === 'reviews' && <ReviewModeration />}
                 {activeTab === 'growth' && (
                     <div className="space-y-8">
 
@@ -419,8 +412,8 @@ export default function AdminPage({ defaultTab }: { defaultTab?: AdminTabKey } =
                                     <p className="text-zinc-400 text-sm">Create discount codes for your events</p>
                                 </div>
                                 <button
-                                    onClick={() => {
-                                        addPromoCode({
+                                    onClick={async () => {
+                                        const saved = await addPromoCode({
                                             id: `promo-${Date.now()}`,
                                             code: `SAVE${Math.floor(Math.random() * 1000)}`,
                                             discountType: 'percentage',
@@ -432,7 +425,7 @@ export default function AdminPage({ defaultTab }: { defaultTab?: AdminTabKey } =
                                             isActive: true,
                                             createdAt: new Date().toISOString(),
                                         });
-                                        showToast('Promo code created!', 'success');
+                                        if (saved) showToast('Promo code created!', 'success');
                                     }}
                                     className="px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 flex items-center gap-2"
                                 >
@@ -482,7 +475,7 @@ export default function AdminPage({ defaultTab }: { defaultTab?: AdminTabKey } =
                                                         {promo.isActive ? 'Active' : 'Inactive'}
                                                     </button>
                                                     <button
-                                                        onClick={() => { deletePromoCode(promo.id); showToast('Promo code deleted', 'success'); }}
+                                                        onClick={async () => { if (await deletePromoCode(promo.id)) showToast('Promo code deleted', 'success'); }}
                                                         className="p-1.5 bg-red-600/20 text-red-400 rounded-lg hover:bg-red-600/30"
                                                     >
                                                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -604,6 +597,8 @@ export default function AdminPage({ defaultTab }: { defaultTab?: AdminTabKey } =
                 )}
 
                 {activeTab === 'segments' && <AttendeeSegments events={events} />}
+                {activeTab === 'reviews' && <ReviewModeration />}
+                {activeTab === 'growth' && <EngagementManager events={events} />}
                 {activeTab === 'reminders' && <ReminderManager events={events} isAdmin={role === 'ADMIN'} />}
                 {activeTab === 'templates' && <EventTemplateManager events={events} isAdmin={role === 'ADMIN'} />}
 
@@ -1820,8 +1815,8 @@ export default function AdminPage({ defaultTab }: { defaultTab?: AdminTabKey } =
                                     <p className="text-zinc-400 text-sm">Group events under festivals or themed collections</p>
                                 </div>
                                 <button
-                                    onClick={() => {
-                                        addFestival({
+                                    onClick={async () => {
+                                        const saved = await addFestival({
                                             id: `festival-${Date.now()}`,
                                             name: 'New Festival',
                                             description: 'Festival description',
@@ -1830,7 +1825,7 @@ export default function AdminPage({ defaultTab }: { defaultTab?: AdminTabKey } =
                                             eventIds: [],
                                             isActive: true,
                                         });
-                                        showToast('Festival created!', 'success');
+                                        if (saved) showToast('Festival created!', 'success');
                                     }}
                                     className="px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 flex items-center gap-2"
                                 >
@@ -1877,7 +1872,7 @@ export default function AdminPage({ defaultTab }: { defaultTab?: AdminTabKey } =
                                                             {festival.isActive ? 'Active' : 'Inactive'}
                                                         </button>
                                                         <button
-                                                            onClick={() => { deleteFestival(festival.id); showToast('Festival deleted', 'success'); }}
+                                                            onClick={async () => { if (await deleteFestival(festival.id)) showToast('Festival deleted', 'success'); }}
                                                             className="p-1.5 bg-red-600/20 text-red-400 rounded-lg hover:bg-red-600/30"
                                                         >
                                                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

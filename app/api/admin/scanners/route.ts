@@ -1,3 +1,4 @@
+import { patchSiteSettings } from '@/lib/site-settings';
 import { NextRequest, NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
@@ -44,11 +45,7 @@ async function writeScannerDevices(devices: ScannerDevice[]) {
     scannerDevices: devices,
   } as unknown as Prisma.InputJsonObject;
 
-  await prisma.siteConfig.upsert({
-    where: { id: 'default' },
-    create: { id: 'default', settings, updatedAt: new Date() },
-    update: { settings, updatedAt: new Date() },
-  });
+  await patchSiteSettings({ scannerDevices: devices });
 }
 
 async function getUserRole(): Promise<string> {

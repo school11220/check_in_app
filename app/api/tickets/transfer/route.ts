@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
 
         // The token condition makes concurrent transfers mutually exclusive.
         const updateResult = await prisma.ticket.updateMany({
-            where: { id: ticketId, token: ticket.token, checkedIn: false, status: { in: ['paid', 'partially_refunded'] } },
+            where: { id: ticketId, token: ticket.token, checkedIn: false, refundPending: false, status: { in: ['paid', 'partially_refunded'] } },
             data: {
                 name: newOwnerName.trim(),
                 email: newOwnerEmail.trim().toLowerCase(),

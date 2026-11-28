@@ -56,6 +56,8 @@ export async function POST(request: Request) {
             return NextResponse.json({ success: true, url: blob.url, filename });
         }
 
+        if (process.env.NODE_ENV === 'production') return NextResponse.json({ error: 'Durable upload storage is not configured' }, { status: 503 });
+
         // Local development fallback. Configure Vercel Blob in production so
         // uploads survive across serverless instances and deployments.
         const uploadDir = path.join(process.cwd(), 'public/uploads');

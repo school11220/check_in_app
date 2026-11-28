@@ -1,3 +1,6 @@
+import { reconcileCheckout } from '@/lib/checkout-intents';
+import { processRefund } from '@/lib/refunds';
+import { deliverPurchaseReceipt, deliverTicket } from '@/lib/ticket-delivery';
 import Razorpay from 'razorpay';
 import { settleCapturedPayment } from '@/lib/payment-settlement';
 import type { BackgroundJob } from '@prisma/client';
@@ -13,6 +16,18 @@ async function reconcileRazorpayWebhook(job: BackgroundJob) {
   const webhook = await prisma.webhookEvent.findUnique({ where: { id: webhookEventId } });
   if (!webhook || webhook.status === 'processed') return;
   const normalized = normalizeRazorpayWebhook(webhook.payload);
+  if (normalized.type.startsWith('refund.')) {
+    const entity = (webhook.payload as any)?.payload?.refund?.entity;
+    if (!entity?.id || !entity.payment_id) throw new Error('Refund event has no provider identity');
+    const refund = await prisma.refundRequest.findFirst({ where: { OR: [{ providerRefundId: entity.id }, ...(typeof entity.notes?.refundRequestId === 'string' ? [{ id: entity.notes.refundRequestId }] : [])] } });
+    if (refund) {
+      if (refund.paymentId !== entity.payment_id || refund.amount !== entity.amount) throw new Error('Refund webhook binding mismatch');
+      await prisma.refundRequest.updateMany({ where: { id: refund.id, providerRefundId: null }, data: { providerRefundId: entity.id } });
+      await processRefund(refund.id);
+    }
+    await prisma.webhookEvent.update({ where: { id: webhook.id }, data: { status: 'processed', processedAt: new Date() } });
+    return;
+  }
   if (!normalized.orderId) throw new Error('Razorpay order ID is missing');
 
   if (normalized.type === 'payment.failed') {
@@ -38,6 +53,14 @@ async function reconcileRazorpayWebhook(job: BackgroundJob) {
 
 export async function handleBackgroundJob(job: BackgroundJob) {
   switch (job.type) {
+    case 'checkout.reconcile':
+      return reconcileCheckout(String((job.payload as JobPayload).intentId || ''));
+    case 'refund.process':
+      return processRefund(String((job.payload as JobPayload).refundRequestId || ''));
+    case 'purchase.receipt':
+      return deliverPurchaseReceipt(job.payload as any);
+    case 'ticket.deliver':
+      return deliverTicket(String((job.payload as JobPayload).ticketId || ''), (job.payload as JobPayload).channel === 'sms' ? 'sms' : 'email');
     case 'razorpay.webhook.reconcile':
       return reconcileRazorpayWebhook(job);
     case 'payment.recovery': {

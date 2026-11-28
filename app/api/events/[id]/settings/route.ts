@@ -1,3 +1,4 @@
+import { lockInventory, assertCapacity } from '@/lib/inventory';
 import { NextRequest, NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { clerkClient } from '@clerk/nextjs/server';
@@ -62,12 +63,12 @@ export const PATCH = respond(async (request: NextRequest, { params }: { params: 
     }));
   }
   await prisma.$transaction(async (tx) => {
+    await lockInventory(tx, id);
+    if (capacity !== undefined) await assertCapacity(tx, id, capacity);
     await tx.event.update({ where: { id }, data: { ...(capacity !== undefined ? { capacity } : {}), timezone: next.timezone } });
-    await tx.siteConfig.upsert({
-      where: { id: 'default' },
-      create: { id: 'default', settings: { ...existing, eventSettings: { [id]: next } } as Prisma.InputJsonValue },
-      update: { settings: { ...existing, eventSettings: { ...(existing.eventSettings && typeof existing.eventSettings === 'object' ? existing.eventSettings as Record<string, unknown> : {}), [id]: next } } as Prisma.InputJsonValue },
-    });
+    await tx.$executeRaw`INSERT INTO "SiteConfig" ("id", "settings", "createdAt", "updatedAt")
+      VALUES ('default', '{}'::jsonb, NOW(), NOW()) ON CONFLICT ("id") DO NOTHING`;
+    await tx.$executeRaw`UPDATE "SiteConfig" SET "settings" = "settings" || jsonb_build_object('eventSettings', COALESCE("settings"->'eventSettings', '{}'::jsonb) || jsonb_build_object(${id}::text, ${JSON.stringify(next)}::jsonb)), "updatedAt" = NOW() WHERE "id" = 'default'`;
   });
   return NextResponse.json({ eventId: id, capacity: capacity ?? undefined, ...next });
 }, { auth: 'organizer' });

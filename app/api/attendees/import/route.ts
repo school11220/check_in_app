@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { lockInventory, availableInventory } from '@/lib/inventory';
+import { generateTransferToken } from '@/lib/ticket-security';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getSession, hasEventAccess, hasRole, ORGANIZER_ROLES } from '@/lib/auth';
@@ -107,7 +110,16 @@ export async function POST(request: NextRequest) {
     const skipped = rows.length - toInsert.length;
     const paidToInsert = toInsert.filter((row) => isPaidLikeStatus(row.status)).length;
 
+    const hash = createHash('sha256').update(JSON.stringify({ eventId, rows })).digest('hex');
+    const key = `import:${request.headers.get('Idempotency-Key') || hash}`;
     const created = await prisma.$transaction(async (tx) => {
+        await lockInventory(tx, eventId);
+        const previous = await tx.registrationRequest.findUnique({ where: { key } });
+        if (previous) {
+          if (previous.requestHash !== hash) throw new Error('Import key was already used for another file');
+          return previous.response;
+        }
+        if (await availableInventory(tx, eventId, event.capacity) < paidToInsert) throw new Error('Inventory is reserved by another checkout');
         if (paidToInsert > 0) {
             const capacityUpdate = await tx.event.updateMany({
                 where: { id: eventId, soldCount: { lte: event.capacity - paidToInsert } },
@@ -122,6 +134,7 @@ export async function POST(request: NextRequest) {
                 data: {
                     id: crypto.randomUUID(),
                     name: row.name,
+                    token: isPaidLikeStatus(row.status) ? generateTransferToken(crypto.randomUUID()) : null,
                     email: row.email,
                     phone: row.phone,
                     eventId,
@@ -132,12 +145,11 @@ export async function POST(request: NextRequest) {
                 },
             }));
         }
-        return imported;
+        const response = { imported: imported.length, skipped, tickets: imported };
+        const stored = JSON.parse(JSON.stringify(response));
+        await tx.registrationRequest.create({ data: { key, requestHash: hash, response: stored } });
+        return stored;
     });
 
-    return NextResponse.json({
-        imported: created.length,
-        skipped,
-        tickets: created,
-    });
+    return NextResponse.json(created);
 }

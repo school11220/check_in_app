@@ -21,6 +21,8 @@ import {
     useRef,
     ReactNode,
 } from 'react';
+import { useAuth } from '@clerk/nextjs';
+import { useToast } from '@/components/Toaster';
 import type {
     Event,
     Ticket,
@@ -175,7 +177,7 @@ export const useTeamContext = () => {
 
 interface SiteContextValue {
     siteSettings: SiteSettings;
-    updateSiteSettings: (data: Partial<SiteSettings>) => void;
+    updateSiteSettings: (data: Partial<SiteSettings>) => Promise<boolean>;
 }
 
 const SiteContext = createContext<SiteContextValue | null>(null);
@@ -187,9 +189,9 @@ export const useSiteContext = () => {
 
 interface FestivalsContextValue {
     festivals: Festival[];
-    addFestival: (f: Festival) => void;
-    updateFestival: (id: string, data: Partial<Festival>) => void;
-    deleteFestival: (id: string) => void;
+    addFestival: (f: Festival) => Promise<boolean>;
+    updateFestival: (id: string, data: Partial<Festival>) => Promise<boolean>;
+    deleteFestival: (id: string) => Promise<boolean>;
 }
 
 const FestivalsContext = createContext<FestivalsContextValue | null>(null);
@@ -201,9 +203,9 @@ export const useFestivalsContext = () => {
 
 interface PromoContextValue {
     promoCodes: PromoCode[];
-    addPromoCode: (c: PromoCode) => Promise<void>;
-    updatePromoCode: (id: string, data: Partial<PromoCode>) => Promise<void>;
-    deletePromoCode: (id: string) => Promise<void>;
+    addPromoCode: (c: PromoCode) => Promise<boolean>;
+    updatePromoCode: (id: string, data: Partial<PromoCode>) => Promise<boolean>;
+    deletePromoCode: (id: string) => Promise<boolean>;
     validatePromoCode: (code: string, eventId: string) => PromoCode | null;
 }
 
@@ -233,6 +235,7 @@ export const useReviewsContext = () => {
 export function AppProvider({ children }: { children: ReactNode }) {
     // Independent state slices. Updating one slice will not re-render
     // components that only subscribe to a different slice.
+    const { userId, isLoaded: clerkLoaded } = useAuth();
     const [events, setEvents] = useState<Event[]>(DEFAULT_EVENTS);
     const [isLoading, setIsLoading] = useState(true);
     const [tickets, setTickets] = useState<Ticket[]>(DEFAULT_TICKETS);
@@ -241,12 +244,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
     const [festivals, setFestivals] = useState<Festival[]>(DEFAULT_FESTIVALS);
     const [promoCodes, setPromoCodes] = useState<PromoCode[]>(DEFAULT_PROMO_CODES);
-    const settingsSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const { showToast } = useToast();
+    const settingsWrites = useRef<Promise<unknown>>(Promise.resolve());
 
     // -----------------------------------------------------------------------
     // Bootstrap: load all data from the server in one go.
     // -----------------------------------------------------------------------
     useEffect(() => {
+        if (!clerkLoaded) return;
         const loadAll = async () => {
             const tasks: Array<Promise<void>> = [];
 
@@ -279,6 +284,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
             );
 
             tasks.push(
+                fetch('/api/admin/clerk-users')
+                    .then(r => r.ok ? r.json() : null)
+                    .then(data => setTeamMembers((data?.items || []).filter((user: any) => ['ADMIN', 'ORGANIZER', 'SCANNER'].includes(user.role)).map((user: any) => ({ id: user.id, name: user.name, email: user.email, role: user.role === 'ADMIN' ? 'admin' : user.role === 'ORGANIZER' ? 'manager' : 'scanner', eventIds: user.assignedEventIds || [], createdAt: user.createdAt }))))
+                    .catch(() => setTeamMembers([]))
+            );
+            tasks.push(
                 fetch('/api/settings')
                     .then(r => r.ok ? r.json() : null)
                     .then((data: any) => {
@@ -298,7 +309,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             setIsLoading(false);
         };
         loadAll();
-    }, []);
+    }, [clerkLoaded, userId]);
 
     // -----------------------------------------------------------------------
     // Events
@@ -342,7 +353,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
     const deleteEvent = useCallback(async (id: string) => {
         try {
-            await fetch(`/api/events?id=${id}`, { method: 'DELETE' });
+            const response = await fetch(`/api/events?id=${id}`, { method: 'DELETE' });
+            if (!response.ok) throw new Error('Event was not deleted');
             setEvents(prev => prev.filter(e => e.id !== id));
         } catch (err) {
             console.error('Failed to delete event', err);
@@ -373,13 +385,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setTickets(prev => [ticket, ...prev]);
     }, []);
 
-    const updateTicket = useCallback((id: string, data: Partial<Ticket>) => {
-        setTickets(prev => prev.map(t => (t.id === id ? { ...t, ...data } : t)));
-    }, []);
-
-    const deleteTicket = useCallback((id: string) => {
-        setTickets(prev => prev.filter(t => t.id !== id));
-    }, []);
+    const updateTicket = useCallback(async (id: string, data: Partial<Ticket>) => {
+        const response = await fetch('/api/admin/tickets', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...data }) });
+        const result = await response.json();
+        if (!response.ok) { showToast(result.error || 'Ticket was not updated', 'error'); return; }
+        setTickets(prev => prev.map(t => t.id === id ? result : t));
+    }, [showToast]);
+    const deleteTicket = useCallback(async (id: string) => {
+        const response = await fetch(`/api/admin/tickets?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+        const result = await response.json();
+        if (!response.ok) { showToast(result.error || 'Ticket was not cancelled', 'error'); return; }
+        setTickets(prev => prev.map(t => t.id === id ? result : t));
+    }, [showToast]);
 
     const ticketsValue = useMemo<TicketsContextValue>(() => ({
         tickets, setTickets, addTicket, updateTicket, deleteTicket,
@@ -388,17 +405,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // -----------------------------------------------------------------------
     // Team
     // -----------------------------------------------------------------------
-    const addTeamMember = useCallback((member: TeamMember) => {
-        setTeamMembers(prev => [...prev, member]);
-    }, []);
-
-    const updateTeamMember = useCallback((id: string, data: Partial<TeamMember>) => {
-        setTeamMembers(prev => prev.map(m => (m.id === id ? { ...m, ...data } : m)));
-    }, []);
-
-    const removeTeamMember = useCallback((id: string) => {
+    const saveTeamMember = useCallback(async (member: TeamMember) => {
+        const response = await fetch('/api/admin/clerk-users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: member.email, name: member.name, role: member.role === 'admin' ? 'ADMIN' : member.role === 'manager' ? 'ORGANIZER' : 'SCANNER', assignedEventIds: member.eventIds }) });
+        const result = await response.json();
+        if (!response.ok) { showToast(result.error || 'Team changes were not saved', 'error'); return; }
+        const list = await fetch('/api/admin/clerk-users').then(r => r.json());
+        setTeamMembers((list.items || []).filter((user: any) => ['ADMIN', 'ORGANIZER', 'SCANNER'].includes(user.role)).map((user: any) => ({ id: user.id, name: user.name, email: user.email, role: user.role === 'ADMIN' ? 'admin' : user.role === 'ORGANIZER' ? 'manager' : 'scanner', eventIds: user.assignedEventIds || [], createdAt: user.createdAt })));
+        showToast(result.message || 'Team saved', 'success');
+    }, [showToast]);
+    const addTeamMember = saveTeamMember;
+    const updateTeamMember = useCallback(async (id: string, data: Partial<TeamMember>) => { const member = teamMembers.find(m => m.id === id); if (member) await saveTeamMember({ ...member, ...data }); }, [teamMembers, saveTeamMember]);
+    const removeTeamMember = useCallback(async (id: string) => {
+        const response = await fetch(`/api/admin/clerk-users?userId=${encodeURIComponent(id)}`, { method: 'DELETE' });
+        if (!response.ok) { showToast('Team member was not removed', 'error'); return; }
         setTeamMembers(prev => prev.filter(m => m.id !== id));
-    }, []);
+    }, [showToast]);
 
     const teamValue = useMemo<TeamContextValue>(() => ({
         teamMembers, setTeamMembers, addTeamMember, updateTeamMember, removeTeamMember,
@@ -407,35 +428,42 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // -----------------------------------------------------------------------
     // Site
     // -----------------------------------------------------------------------
-    const updateSiteSettings = useCallback((data: Partial<SiteSettings>) => {
-        setSiteSettings(prev => {
-            const next = { ...prev, ...data };
-            if (settingsSaveTimer.current) clearTimeout(settingsSaveTimer.current);
-            settingsSaveTimer.current = setTimeout(() => {
-                fetch('/api/settings', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ siteSettings: next }),
-                }).catch(err => console.error('Failed to persist site settings', err));
-            }, 400);
-            return next;
+    const updateSiteSettings = useCallback((data: Partial<SiteSettings>): Promise<boolean> => {
+        const save = settingsWrites.current.catch(() => undefined).then(async () => {
+            try {
+                const response = await fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ siteSettings: data }) });
+                const result = await response.json();
+                if (!response.ok || !result.success) throw new Error(result.error || 'Settings were not saved');
+                setSiteSettings(prev => ({ ...prev, ...data }));
+                if (data.festivals) setFestivals(data.festivals);
+                return true;
+            } catch (error) {
+                showToast(error instanceof Error ? error.message : 'Settings were not saved', 'error');
+                return false;
+            }
         });
-    }, []);
+        settingsWrites.current = save;
+        return save;
+    }, [showToast]);
 
     const siteValue = useMemo<SiteContextValue>(() => ({ siteSettings, updateSiteSettings }), [siteSettings, updateSiteSettings]);
 
     // -----------------------------------------------------------------------
     // Festivals
     // -----------------------------------------------------------------------
-    const addFestival = useCallback((festival: Festival) => {
-        setFestivals(prev => [festival, ...prev]);
-    }, []);
-    const updateFestival = useCallback((id: string, data: Partial<Festival>) => {
-        setFestivals(prev => prev.map(f => (f.id === id ? { ...f, ...data } : f)));
-    }, []);
-    const deleteFestival = useCallback((id: string) => {
-        setFestivals(prev => prev.filter(f => f.id !== id));
-    }, []);
+    const mutateFestival = useCallback((body: object): Promise<boolean> => {
+        const save = settingsWrites.current.catch(() => undefined).then(async () => {
+            try {
+                const response = await fetch('/api/admin/festivals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+                const result = await response.json(); if (!response.ok) throw Error(result.error || 'Festival was not saved');
+                setFestivals(result.festivals); setSiteSettings(prev => ({ ...prev, festivals: result.festivals })); return true;
+            } catch (error) { showToast(error instanceof Error ? error.message : 'Festival was not saved', 'error'); return false; }
+        });
+        settingsWrites.current = save; return save;
+    }, [showToast]);
+    const addFestival = useCallback((festival: Festival) => mutateFestival({ action: 'add', festival }), [mutateFestival]);
+    const updateFestival = useCallback((id: string, data: Partial<Festival>) => mutateFestival({ action: 'update', id, data }), [mutateFestival]);
+    const deleteFestival = useCallback((id: string) => mutateFestival({ action: 'delete', id }), [mutateFestival]);
 
     const festivalsValue = useMemo<FestivalsContextValue>(() => ({
         festivals, addFestival, updateFestival, deleteFestival,
@@ -444,53 +472,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // -----------------------------------------------------------------------
     // Promo codes
     // -----------------------------------------------------------------------
-    const addPromoCode = useCallback(async (code: PromoCode) => {
-        setPromoCodes(prev => [code, ...prev]);
+    const mutatePromo = useCallback(async (method: string, value: Partial<PromoCode> & { id?: string }): Promise<boolean> => {
         try {
-            const res = await fetch('/api/admin/promo-codes', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(code),
-            });
-            if (!res.ok) throw new Error('Failed to save promo code');
-            const saved: PromoCode = await res.json();
-            setPromoCodes(prev => prev.map(c => (c.id === code.id ? saved : c)));
-        } catch (err) {
-            console.error('Failed to save promo code to API:', err);
-            setPromoCodes(prev => prev.filter(c => c.id !== code.id));
-        }
-    }, []);
-
-    const updatePromoCode = useCallback(async (id: string, data: Partial<PromoCode>) => {
-        const previous = promoCodes;
-        const next = previous.map(c => (c.id === id ? { ...c, ...data } : c));
-        setPromoCodes(next);
-        try {
-            const res = await fetch('/api/admin/promo-codes', {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id, ...data }),
-            });
-            if (!res.ok) throw new Error('Failed to update promo code');
-            const saved: PromoCode = await res.json();
-            setPromoCodes(prev => prev.map(c => (c.id === id ? saved : c)));
-        } catch (err) {
-            console.error('Failed to update promo code:', err);
-            setPromoCodes(previous);
-        }
-    }, [promoCodes]);
-
-    const deletePromoCode = useCallback(async (id: string) => {
-        const previous = promoCodes;
-        setPromoCodes(prev => prev.filter(c => c.id !== id));
-        try {
-            const res = await fetch(`/api/admin/promo-codes?id=${id}`, { method: 'DELETE' });
-            if (!res.ok) throw new Error('Failed to delete promo code');
-        } catch (err) {
-            console.error('Failed to delete promo code:', err);
-            setPromoCodes(previous);
-        }
-    }, [promoCodes]);
+            const response = await fetch(`/api/admin/promo-codes${method === 'DELETE' ? `?id=${encodeURIComponent(value.id || '')}` : ''}`, { method, headers: { 'Content-Type': 'application/json' }, ...(method === 'DELETE' ? {} : { body: JSON.stringify(value) }) });
+            const result = await response.json(); if (!response.ok) throw Error(result.error || 'Promotion was not saved');
+            if (method === 'DELETE') setPromoCodes(prev => prev.filter(code => code.id !== value.id));
+            else if (method === 'POST') setPromoCodes(prev => [result, ...prev]);
+            else setPromoCodes(prev => prev.map(code => code.id === value.id ? result : code));
+            return true;
+        } catch (error) { showToast(error instanceof Error ? error.message : 'Promotion was not saved', 'error'); return false; }
+    }, [showToast]);
+    const addPromoCode = useCallback((code: PromoCode) => mutatePromo('POST', code), [mutatePromo]);
+    const updatePromoCode = useCallback((id: string, data: Partial<PromoCode>) => mutatePromo('PATCH', { id, ...data }), [mutatePromo]);
+    const deletePromoCode = useCallback((id: string) => mutatePromo('DELETE', { id }), [mutatePromo]);
 
     const validatePromoCode = useCallback((code: string, eventId: string): PromoCode | null => {
         return promoCodes.find(p =>
@@ -573,13 +567,13 @@ export interface AppContextType {
     addTeamMember: (member: TeamMember) => void;
     updateTeamMember: (id: string, data: Partial<TeamMember>) => void;
     removeTeamMember: (id: string) => void;
-    updateSiteSettings: (data: Partial<SiteSettings>) => void;
-    addFestival: (festival: Festival) => void;
-    updateFestival: (id: string, data: Partial<Festival>) => void;
-    deleteFestival: (id: string) => void;
-    addPromoCode: (code: PromoCode) => Promise<void>;
-    updatePromoCode: (id: string, data: Partial<PromoCode>) => Promise<void>;
-    deletePromoCode: (id: string) => Promise<void>;
+    updateSiteSettings: (data: Partial<SiteSettings>) => Promise<boolean>;
+    addFestival: (festival: Festival) => Promise<boolean>;
+    updateFestival: (id: string, data: Partial<Festival>) => Promise<boolean>;
+    deleteFestival: (id: string) => Promise<boolean>;
+    addPromoCode: (code: PromoCode) => Promise<boolean>;
+    updatePromoCode: (id: string, data: Partial<PromoCode>) => Promise<boolean>;
+    deletePromoCode: (id: string) => Promise<boolean>;
     validatePromoCode: (code: string, eventId: string) => PromoCode | null;
     showToast?: (message: string, type: 'success' | 'error') => void;
 }

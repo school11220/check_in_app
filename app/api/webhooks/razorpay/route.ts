@@ -1,3 +1,4 @@
+import { dispatchJobs } from '@/lib/job-dispatch';
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { timingSafeStringEqual } from '@/lib/ticket-security';
@@ -16,7 +17,7 @@ export async function POST(request: NextRequest) {
   try {
     const payload = JSON.parse(raw) as Record<string, any>;
     const event = String(payload.event || '');
-    if (!['payment.failed', 'payment.captured', 'order.paid'].includes(event)) return NextResponse.json({ success: true, accepted: true });
+    if (!['payment.failed', 'payment.captured', 'order.paid', 'refund.created', 'refund.processed', 'refund.failed'].includes(event)) return NextResponse.json({ success: true, accepted: true });
     const normalized = normalizeRazorpayWebhook(payload);
     const idempotencyKey = razorpayWebhookKey(raw, signature);
     const signatureHash = crypto.createHash('sha256').update(signature).digest('hex');
@@ -33,6 +34,7 @@ export async function POST(request: NextRequest) {
       ticketId: null,
       priority: normalized.type === 'payment.captured' ? 10 : 0,
     });
+    dispatchJobs();
     return NextResponse.json({ success: true, accepted: true, duplicate: webhook.status !== 'received' });
   } catch (error) {
     console.error('Razorpay webhook processing failed', error);

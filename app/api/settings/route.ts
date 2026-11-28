@@ -1,3 +1,5 @@
+import { DEFAULT_SITE_SETTINGS } from '@/lib/store/defaults';
+import { patchSiteSettings } from '@/lib/site-settings';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getSession, hasRole, ADMIN_ROLES } from '@/lib/auth';
@@ -20,17 +22,12 @@ export async function GET() {
         // SiteConfig also stores operational secrets and staff-only controls.
         // Keep the public storefront contract, but never expose those internal
         // sections through this unauthenticated branding endpoint.
-        const {
-            scannerDevices: _scannerDevices,
-            checkInPolicy: _checkInPolicy,
-            eventSettings: _eventSettings,
-            ...publicSettings
-        } = settings;
-
-        return NextResponse.json({ siteSettings: publicSettings });
+        const allowed = new Set([...Object.keys(DEFAULT_SITE_SETTINGS).filter(key => key !== 'teamMembers'), 'festivals']);
+        const publicSettings = Object.fromEntries(Object.entries(settings).filter(([key]) => allowed.has(key)));
+        return NextResponse.json({ siteSettings: publicSettings }, { headers: { 'Cache-Control': 'no-store' } });
     } catch (error) {
         console.error('Failed to read settings:', error);
-        return NextResponse.json(null);
+        return NextResponse.json({ error: 'Settings persistence is unavailable' }, { status: 503 });
     }
 }
 
@@ -47,7 +44,9 @@ export async function POST(request: Request) {
             return NextResponse.json({ success: false, error: 'Invalid site settings' }, { status: 400 });
         }
 
-        const input = siteSettings as Record<string, any>;
+        const allowed = new Set([...Object.keys(DEFAULT_SITE_SETTINGS).filter(key => key !== 'teamMembers'), 'festivals']);
+        const input = Object.fromEntries(Object.entries(siteSettings).filter(([key]) => allowed.has(key) && key !== 'festivals')) as Record<string, any>;
+        if (JSON.stringify(input).length > 500000) return NextResponse.json({ error: 'Settings are too large' }, { status: 413 });
         const sanitizedSettings = {
             ...input,
             announcement: input.announcement
@@ -63,24 +62,10 @@ export async function POST(request: Request) {
                     content: sanitizeRichText(page.content),
                     slug: typeof page.slug === 'string' ? page.slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 80) : '',
                 }))
-                : [],
+                : input.customPages,
         };
 
-        // Need to fetch existing config first to merge if only partial data sent,
-        // although currently the frontend sends everything.
-        // But let's be safe and assume we might need to merge or create defaults.
-
-        await prisma.siteConfig.upsert({
-            where: { id: 'default' },
-            create: {
-                id: 'default',
-                settings: sanitizedSettings,
-                updatedAt: new Date()
-            },
-            update: {
-                settings: sanitizedSettings
-            }
-        });
+        await patchSiteSettings(JSON.parse(JSON.stringify(sanitizedSettings)));
 
         await logAudit({
             action: 'SETTINGS_UPDATE',

@@ -43,36 +43,12 @@ export async function POST(request: NextRequest) {
     }
 
     const cancelledAt = new Date();
-    const [, updatedTicket] = await prisma.$transaction([
-      prisma.auditLog.create({
-        data: {
-          id: `cancel-${ticketId}-${Date.now()}`,
-          action: 'CANCEL_TICKET',
-          resource: 'ticket',
-          resourceId: ticketId,
-          details: {
-            reason: reason || null,
-            attendeeName: ticket.name,
-            attendeeEmail: ticket.email,
-            eventName: ticket.Event.name,
-            previousStatus: ticket.status,
-          },
-          userId: session.user.id,
-          userName: session.user.name || session.user.email,
-          userRole: session.user.role,
-          ipAddress: request.headers.get('x-forwarded-for') || 'unknown',
-          userAgent: request.headers.get('user-agent') || 'unknown',
-        },
-      }),
-      prisma.ticket.update({
-        where: { id: ticketId },
-        data: {
-          status: 'cancelled',
-          cancelledAt,
-          updatedAt: cancelledAt,
-        },
-      }),
-    ]);
+    const updatedTicket = await prisma.$transaction(async tx => {
+      const changed = await tx.ticket.updateMany({ where: { id: ticketId, status: 'pending', checkedIn: false }, data: { status: 'cancelled', cancelledAt, holdExpiresAt: null } });
+      if (changed.count !== 1) throw new Error('Ticket changed before cancellation; refresh and retry');
+      await tx.auditLog.create({ data: { id: `cancel-${ticketId}-${Date.now()}`, action: 'CANCEL_TICKET', resource: 'ticket', resourceId: ticketId, details: { reason: reason || null }, userId: session.user.id, userName: session.user.name || session.user.email, userRole: session.user.role } });
+      return tx.ticket.findUniqueOrThrow({ where: { id: ticketId } });
+    });
 
     return NextResponse.json({
       success: true,

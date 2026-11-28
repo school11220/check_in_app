@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getSession, hasEventAccess, hasRole, ORGANIZER_ROLES } from '@/lib/auth';
@@ -59,4 +60,33 @@ export async function GET(request: NextRequest) {
         console.error('Failed to fetch tickets:', error);
         return apiErrorResponse('Failed to fetch tickets', 500);
     }
+}
+
+const ticketEdits = z.object({ id: z.string().min(1), name: z.string().trim().min(1).max(200).optional(), email: z.email().max(254).optional(), phone: z.string().max(30).optional() }).strict();
+export async function PATCH(request: NextRequest) {
+  const session = await getSession();
+  if (!session) return apiErrorResponse('Authentication required', 401);
+  if (!hasRole(session.user.role, ORGANIZER_ROLES)) return apiErrorResponse('Organizer permission required', 403);
+  const parsed = ticketEdits.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return apiErrorResponse('Only valid attendee contact fields can be edited', 400);
+  const { id, ...data } = parsed.data;
+  const existing = await prisma.ticket.findUnique({ where: { id } });
+  if (!existing || !hasEventAccess(session, existing.eventId)) return apiErrorResponse('Ticket access denied', 403);
+  // Ownership/contact changes after payment require the transfer workflow,
+  // which rotates the ticket credential and removes the previous account.
+  if (existing.status !== 'pending') return apiErrorResponse('Use ticket transfer to change a paid ticket owner', 409);
+  const updated = await prisma.ticket.updateMany({ where: { id, status: 'pending' }, data });
+  if (!updated.count) return apiErrorResponse('Ticket changed during editing', 409);
+  return NextResponse.json(await prisma.ticket.findUnique({ where: { id } }));
+}
+export async function DELETE(request: NextRequest) {
+  const session = await getSession();
+  if (!session) return apiErrorResponse('Authentication required', 401);
+  if (!hasRole(session.user.role, ORGANIZER_ROLES)) return apiErrorResponse('Organizer permission required', 403);
+  const id = request.nextUrl.searchParams.get('id') || '';
+  const existing = await prisma.ticket.findUnique({ where: { id } });
+  if (!existing || !hasEventAccess(session, existing.eventId)) return apiErrorResponse('Ticket access denied', 403);
+  const changed = await prisma.ticket.updateMany({ where: { id, status: 'pending', checkedIn: false }, data: { status: 'cancelled', cancelledAt: new Date(), holdExpiresAt: null } });
+  if (!changed.count) return apiErrorResponse('Only pending tickets can be cancelled', 409);
+  return NextResponse.json(await prisma.ticket.findUnique({ where: { id } }));
 }

@@ -1,4 +1,5 @@
 import { jsPDF } from 'jspdf';
+import { approvedCertificateTemplate } from './certificate-assets';
 import { generateQRCodeDataURL } from './qr-generator';
 
 export interface CertificateData {
@@ -125,6 +126,7 @@ export async function generateCertificatePDF(data: CertificateData): Promise<str
         format: 'a4',
     });
 
+    if (data.template) approvedCertificateTemplate(data.template);
     const elements = data.template?.elements || DEFAULT_ELEMENTS;
     const bgImage = data.template?.bgImage;
 

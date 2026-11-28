@@ -2,12 +2,13 @@ import { prisma } from '@/lib/prisma';
 import { generateTransferToken } from '@/lib/ticket-security';
 import { EVENT_SELECT, EVENT_WITH_PRICING_SELECT } from '@/lib/event-select';
 
-export function paymentError(message: string, status = 400) {
-  return Object.assign(new Error(message), { status });
-}
+import { paymentError } from '@/lib/payment-errors';
+export { paymentError } from '@/lib/payment-errors';
+import { lockInventory, availableInventory } from '@/lib/inventory';
+import { queuePurchaseReceipt, queueTicketDelivery } from '@/lib/ticket-delivery';
 
 type GatewayPayment = { id: string; order_id?: string; status: string; captured?: boolean; amount: number | string; currency: string };
-type GatewayOrder = { id: string; status: string; amount: number | string; amount_paid: number | string; amount_due: number | string; currency: string };
+type GatewayOrder = { id: string; status: string; amount: number | string; amount_paid: number | string; amount_due: number | string; currency: string; receipt?: string };
 
 export function validateCapturedPayment(payment: GatewayPayment, order: GatewayOrder) {
   const amount = Number(payment.amount);
@@ -27,6 +28,9 @@ export function quotedTicketAmount(ticket: { grossAmount: number; discountAmount
 export async function settleCapturedPayment(payment: GatewayPayment, order: GatewayOrder, requestedTicketId?: string) {
   const amount = validateCapturedPayment(payment, order);
   return prisma.$transaction(async tx => {
+    const first = await tx.ticket.findFirst({ where: { razorpayOrderId: order.id }, select: { eventId: true } });
+    if (!first) throw paymentError('Order not found', 404);
+    await lockInventory(tx, first.eventId);
     // Serialize replays across instances and lock tickets against order replacement.
     await tx.$queryRaw`SELECT true AS locked FROM pg_advisory_xact_lock(hashtext(${`payment:${payment.id}`}))`;
     await tx.$queryRaw`SELECT true AS locked FROM pg_advisory_xact_lock(hashtext(${`order:${order.id}`}))`;
@@ -43,12 +47,13 @@ export async function settleCapturedPayment(payment: GatewayPayment, order: Gate
     if (!receipt) await tx.paymentSettlement.create({ data: { paymentId: payment.id, orderId: order.id, amount, currency: 'INR' } });
     const paidNow = tickets.filter(ticket => ticket.status === 'pending');
     for (const ticket of paidNow) {
-      const changed = await tx.ticket.updateMany({ where: { id: ticket.id, status: 'pending', razorpayOrderId: order.id, grossAmount: ticket.grossAmount, discountAmount: ticket.discountAmount }, data: { status: 'paid', razorpayPaymentId: payment.id, amountPaid: quotedTicketAmount(ticket), refundedAmount: 0, paymentMethod: 'razorpay', token: ticket.token || generateTransferToken(ticket.id) } });
+      const changed = await tx.ticket.updateMany({ where: { id: ticket.id, status: 'pending', razorpayOrderId: order.id, grossAmount: ticket.grossAmount, discountAmount: ticket.discountAmount }, data: { status: 'paid', razorpayPaymentId: payment.id, amountPaid: quotedTicketAmount(ticket), refundedAmount: 0, paymentMethod: 'razorpay', holdExpiresAt: null, token: ticket.token || generateTransferToken(ticket.id) } });
       if (changed.count !== 1) throw paymentError('Ticket changed during payment confirmation', 409);
     }
     if (paidNow.length) {
       const event = await tx.event.findUnique({ where: { id: tickets[0].eventId }, select: { capacity: true } });
       if (!event) throw paymentError('Event not found', 404);
+      if (await availableInventory(tx, tickets[0].eventId, event.capacity, tickets.map(t => t.id)) < 0) throw paymentError('Inventory is reserved by another checkout', 409);
       const changed = await tx.event.updateMany({ where: { id: tickets[0].eventId, soldCount: { lte: event.capacity - paidNow.length } }, data: { soldCount: { increment: paidNow.length } } });
       if (changed.count !== 1) throw paymentError('Not enough tickets remain', 409);
       const types = new Map<string, number>();
@@ -66,6 +71,10 @@ export async function settleCapturedPayment(payment: GatewayPayment, order: Gate
       }
     }
     const updatedTickets = await tx.ticket.findMany({ where: { razorpayOrderId: order.id }, include: { Event: { select: EVENT_SELECT } }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+    for (const ticket of updatedTickets) if (ticket.email && ['paid', 'partially_refunded'].includes(ticket.status)) await queueTicketDelivery(tx, ticket.id, ticket.eventId, `purchase:${payment.id}:${ticket.id}`);
+    const intent = await tx.checkoutIntent.findUnique({ where: { providerOrderId: order.id } });
+    const buyerId = intent?.ticketIds[0] || (order.receipt && updatedTickets.some(ticket => ticket.id === order.receipt) ? order.receipt : requestedTicketId);
+    if (buyerId) await queuePurchaseReceipt(tx, order.id, buyerId, updatedTickets);
     return { updatedTickets, paidNowCount: paidNow.length };
   }, { timeout: 15000 });
 }

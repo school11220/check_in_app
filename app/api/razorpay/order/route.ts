@@ -1,3 +1,6 @@
+import { dispatchJobs } from '@/lib/job-dispatch';
+import { queuePurchaseReceipt, queueTicketDelivery } from '@/lib/ticket-delivery';
+import { lockInventory, availableInventory, assertSalesOpen } from '@/lib/inventory';
 import { NextRequest, NextResponse } from 'next/server';
 import Razorpay from 'razorpay';
 import { prisma } from '@/lib/prisma';
@@ -5,7 +8,7 @@ import { allocatePaidAmount, calculatePromoDiscount, calculateTicketUnitPrice } 
 import { enforceRateLimit } from '@/lib/rate-limit';
 import { generateTicketToken } from '@/lib/ticket-security';
 import { EVENT_WITH_PRICING_SELECT, EVENT_SELECT } from '@/lib/event-select';
-import { sendTicketEmail } from '@/lib/ticket-email';
+import { createCheckoutOrder } from '@/lib/checkout-intents';
 import { quoteTicketType } from '@/lib/ticket-types';
 import { quotedTicketAmount } from '@/lib/payment-settlement';
 
@@ -111,6 +114,8 @@ export async function POST(request: NextRequest) {
         }
 
         const eventId = primaryTicket.eventId;
+        assertSalesOpen(primaryTicket.Event, settings);
+        if (tickets.some(ticket => ticket.holdExpiresAt && ticket.holdExpiresAt <= new Date())) return NextResponse.json({ error: 'Your reservation expired. Please register again.' }, { status: 409 });
         const invalidTicket = tickets.find((ticket) => ticket.eventId !== eventId);
         if (invalidTicket) {
             return NextResponse.json({ error: 'All tickets in an order must belong to the same event' }, { status: 400 });
@@ -177,6 +182,11 @@ export async function POST(request: NextRequest) {
         if (orderAmount === 0) {
             const freeOrderId = `free_${crypto.randomUUID()}`;
             const updatedTickets = await prisma.$transaction(async (tx) => {
+                await lockInventory(tx, eventId);
+                const currentEvent = await tx.event.findUniqueOrThrow({ where: { id: eventId } });
+                const config = await tx.siteConfig.findUnique({ where: { id: 'default' } });
+                assertSalesOpen(currentEvent, config?.settings);
+                if (await availableInventory(tx, eventId, currentEvent.capacity, requestedTicketIds) < ticketCount) throw createRequestError('Not enough unreserved tickets remain', 409);
                 const paidNow: typeof tickets = [];
 
                 for (let index = 0; index < tickets.length; index++) {
@@ -185,6 +195,7 @@ export async function POST(request: NextRequest) {
                         where: { id: ticket.id, status: 'pending', razorpayOrderId: null },
                         data: {
                             status: 'paid',
+                            holdExpiresAt: null,
                             razorpayOrderId: freeOrderId,
                             amountPaid: 0,
                             grossAmount: unitPrice,
@@ -198,6 +209,7 @@ export async function POST(request: NextRequest) {
 
                     if (updateResult.count !== 1) throw createRequestError('Ticket changed during checkout. Please retry.', 409);
                     paidNow.push(ticket);
+                    if (ticket.email) await queueTicketDelivery(tx, ticket.id, eventId, `free:${freeOrderId}:${ticket.id}`);
                 }
 
                 if (paidNow.length > 0) {
@@ -254,11 +266,13 @@ export async function POST(request: NextRequest) {
                     }
                 }
 
-                return tx.ticket.findMany({
+                const freshTickets = await tx.ticket.findMany({
                     where: { id: { in: requestedTicketIds } },
                     include: { Event: { select: EVENT_SELECT } },
                     orderBy: { createdAt: 'asc' },
                 });
+                await queuePurchaseReceipt(tx, freeOrderId, primaryTicket.id, freshTickets);
+                return freshTickets;
             });
 
             const updatedTicketById = new Map(updatedTickets.map((ticket) => [ticket.id, ticket]));
@@ -266,39 +280,8 @@ export async function POST(request: NextRequest) {
             const primaryToken = primaryUpdatedTicket?.token || generateTicketToken(primaryTicket.id);
             const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
 
-            // Promo/free orders do not go through Razorpay verification, so
-            // deliver their tickets here just like paid orders do.
-            const emailResults = await Promise.all(updatedTickets.map(async (ticket) => {
-                if (!ticket.email || !ticket.Event) return null;
-                try {
-                    const result = await sendTicketEmail({
-                        to: ticket.email,
-                        ticketId: ticket.id,
-                        token: ticket.token || generateTicketToken(ticket.id),
-                        eventName: ticket.Event.name,
-                        attendeeName: ticket.name,
-                        eventDate: ticket.Event.date.toISOString(),
-                        venue: ticket.Event.venue || 'TBA',
-                        amountPaid: ticket.amountPaid,
-                        transactionId: 'N/A',
-                        orderId: freeOrderId,
-                        paymentMode: promo ? 'Promo Code' : 'Free Registration',
-                    });
-                    await prisma.ticketDeliveryLog.create({
-                        data: {
-                            ticketId: ticket.id,
-                            channel: 'email',
-                            recipient: ticket.email,
-                            success: Boolean(result.success),
-                            error: 'error' in result ? result.error : null,
-                        },
-                    });
-                    return result;
-                } catch (error: any) {
-                    return { success: false, error: error?.message || 'Ticket email failed' };
-                }
-            }));
 
+    dispatchJobs();
             return NextResponse.json({
                 freeOrder: true,
                 orderId: freeOrderId,
@@ -312,7 +295,7 @@ export async function POST(request: NextRequest) {
                 unitPrice,
                 subtotal,
                 discountAmount,
-                emailSent: emailResults.some((result) => result?.success === true),
+                deliveryQueued: true,
             });
         }
 
@@ -322,31 +305,8 @@ export async function POST(request: NextRequest) {
         // Create Razorpay order with the correct total amount
         // We use env vars directly now, removing the db-switch logic
         const razorpay = getRazorpayInstance();
-        const order = await razorpay.orders.create({
-            amount: orderAmount,
-            currency: 'INR',
-            receipt: primaryTicket.id,
-            notes: {
-                ticketId: primaryTicket.id,
-                ticketIds: requestedTicketIds.join(','),
-                quantity: ticketCount,
-                eventId,
-                unitPrice,
-                subtotal,
-                discountAmount,
-                promoCode: promo?.code || '',
-            },
-        });
-
-        await prisma.$transaction(async tx => {
-            for (let index = 0; index < tickets.length; index++) {
-                const changed = await tx.ticket.updateMany({
-                    where: { id: tickets[index].id, status: 'pending', razorpayOrderId: null },
-                    data: { razorpayOrderId: order.id, promoCodeId: promo?.code || null, grossAmount: unitPrice, discountAmount: allocatePaidAmount(discountAmount, ticketCount, index) },
-                });
-                if (changed.count !== 1) throw createRequestError('Ticket was assigned to another order. Please retry.', 409);
-            }
-        });
+        const order = await createCheckoutOrder(requestedTicketIds, eventId, unitPrice, discountAmount, promo?.code || null, razorpay);
+        if (!order) throw createRequestError('Order is awaiting reconciliation', 409);
 
         return NextResponse.json({
             orderId: order.id,

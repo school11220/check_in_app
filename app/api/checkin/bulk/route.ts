@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
                 const timestamp = new Date();
                 const updated = await prisma.$transaction(async (tx) => {
                     const updateResult = await tx.ticket.updateMany({
-                        where: { id: ticketId, eventId: ticket.eventId, checkedIn: false, status: { in: [...PAID_LIKE_STATUSES] } },
+                        where: { id: ticketId, eventId: ticket.eventId, checkedIn: false, refundPending: false, status: { in: [...PAID_LIKE_STATUSES] } },
                         data: {
                             checkedIn: true,
                             checkedInAt: timestamp,

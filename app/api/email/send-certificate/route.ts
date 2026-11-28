@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
     const body: CertificateEmailRequestBody = await request.json();
     const { to, recipientName, eventName, pdfBase64, customMessage } = body;
 
-    if (!to || !recipientName || !pdfBase64) {
+    if (typeof to !== 'string' || typeof recipientName !== 'string' || typeof eventName !== 'string' || typeof pdfBase64 !== 'string' || (customMessage != null && typeof customMessage !== 'string') || !to || !recipientName || !pdfBase64) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 

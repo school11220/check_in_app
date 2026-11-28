@@ -42,6 +42,7 @@ jobs:
       - run: npm run db:migrate:check
       - run: npm run test
       - run: npx prisma db push
+      - run: npm run test:db
       - run: npm run test:payments:db
       - run: npm run typecheck
       - run: npm run lint

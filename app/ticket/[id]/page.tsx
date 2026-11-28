@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
+import TicketSurvey from '@/components/TicketSurvey';
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useApp } from '@/lib/store';
@@ -359,6 +360,7 @@ export default function TicketPage() {
           </div>
         )}
 
+        {ticket.token && ['paid', 'partially_refunded'].includes(ticket.status) && <TicketSurvey eventId={ticket.eventId} ticketId={ticket.id} token={ticket.token} />}
         {/* Ticket Card */}
         <div
           id="ticket-node"

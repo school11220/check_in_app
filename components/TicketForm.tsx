@@ -1,7 +1,7 @@
 'use client';
 
 import { useApp, Event as StoreEvent } from '@/lib/store';
-import { useCallback, useState, useEffect } from 'react';
+import { useCallback, useState, useEffect, useRef } from 'react';
 import { useToast } from './Toaster';
 import { readJsonResponse } from '@/lib/client-response';
 import { parseRegistrationFields, validateRegistrationAnswers, type RegistrationAnswers, type RegistrationField } from '@/lib/registration-forms';
@@ -106,6 +106,7 @@ function RegistrationFieldInput({
 
 export default function TicketForm() {
   const { siteSettings } = useApp();
+  const registration = useRef({ signature: '', key: '' });
   const [events, setEvents] = useState<Event[]>([]);
   const [selectedEvent, setSelectedEvent] = useState<string>('');
   const [ticketTypes, setTicketTypes] = useState<TicketType[]>([]);
@@ -127,6 +128,16 @@ export default function TicketForm() {
 
 
 
+  const [waitlistBusy, setWaitlistBusy] = useState(false);
+  async function joinWaitlist() {
+    setWaitlistBusy(true);
+    try {
+      const response = await fetch(`/api/events/${encodeURIComponent(selectedEvent)}/waitlist`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: attendees[0]?.name, email: attendees[0]?.email }) });
+      const data = await response.json(); if (!response.ok) throw Error(data.error);
+      showToast(data.message, 'success');
+    } catch (error) { showToast(error instanceof Error ? error.message : 'Waitlist request was not saved', 'error'); }
+    finally { setWaitlistBusy(false); }
+  }
   const MAX_TICKETS = 10;
 
 
@@ -351,9 +362,11 @@ export default function TicketForm() {
       }
 
       // Create tickets for all attendees
+      const signature = JSON.stringify({ selectedEvent, selectedTicketType, attendees, answersByAttendee });
+      if (registration.current.signature !== signature) registration.current = { signature, key: crypto.randomUUID() };
       const ticketRes = await fetch('/api/tickets', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': registration.current.key },
         body: JSON.stringify({
           eventId: selectedEvent,
           ticketTypeId: selectedTicketType || undefined,
@@ -378,6 +391,7 @@ export default function TicketForm() {
       }
 
       const ticketData = await ticketRes.json();
+      if (ticketData.holdExpiresAt && new Date(ticketData.holdExpiresAt) <= new Date()) { registration.current = { signature: '', key: '' }; throw new Error('Reservation expired. Please try registering again.'); }
 
       // Create Razorpay order with total amount
       const orderRes = await fetch('/api/razorpay/order', {
@@ -568,6 +582,7 @@ export default function TicketForm() {
             {ticketTypes.length > 0 && <div><label className="mb-3 block text-sm font-semibold text-[#B3B3B3]">Ticket type <span className="text-[#E11D2E]">*</span></label><div className="grid gap-3 sm:grid-cols-2">{ticketTypes.map((item) => <button type="button" key={item.id} disabled={!item.availability.available} onClick={() => { setSelectedTicketType(item.id); setDiscount(null); setPromoCode(''); handleQuantityChange(Math.max(item.minPerOrder, Math.min(quantity, item.maxPerOrder))); }} className={`rounded-xl border p-4 text-left transition-colors ${selectedTicketType === item.id ? 'border-yellow-300 bg-yellow-300/10' : 'border-[#2A2A2A] bg-[#0D0D0D]'} disabled:opacity-40`}><span className="block font-semibold text-white">{item.name}</span><span className="mt-1 block text-sm text-[#B3B3B3]">₹{(item.price / 100).toFixed(2)} · {item.availability.remaining} remaining</span></button>)}</div></div>}
 
             {/* Event Details */}
+            {selectedEvent && <div className="my-3 text-sm"><button type="button" disabled={waitlistBusy} onClick={joinWaitlist} className="underline">{waitlistBusy ? 'Joining waitlist…' : 'Join the waitlist using the first attendee’s name and email'}</button><p>Waitlist requests do not reserve tickets.</p></div>}
             {selectedEventData && (
               <div className="bg-[#141414] border border-[#1F1F1F] rounded-xl p-5 ticket-form-section">
                 {/* Early Bird Banner */}

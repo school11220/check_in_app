@@ -108,6 +108,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (ticket.refundPending) return NextResponse.json({ success: false, message: 'A refund is pending for this ticket' }, { status: 409 });
     if (!isPaidLikeStatus(ticket.status)) {
       return NextResponse.json<CheckInResponse>(
         { success: false, message: `Ticket payment is ${ticket.status}` },
@@ -327,7 +328,7 @@ export async function POST(req: NextRequest) {
       const updateResult = await tx.ticket.updateMany({
         where: {
           id: ticketId,
-          checkedIn: false,
+          checkedIn: false, refundPending: false,
           token: ticket.token,
           eventId: ticket.eventId,
           status: { in: [...PAID_LIKE_STATUSES] },

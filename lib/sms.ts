@@ -50,14 +50,7 @@ function formatPhoneNumber(phone: string): string {
  */
 export async function sendSMS(message: SMSMessage): Promise<SMSResult> {
     if (!isSMSConfigured()) {
-        console.log('[SMS] Fast2SMS not configured, logging message:');
-        console.log(`[SMS] To: ${message.to}`);
-        console.log(`[SMS] Message: ${message.message}`);
-        return {
-            success: true,
-            messageId: 'demo-' + Date.now(),
-            error: 'SMS service not configured - message logged to console',
-        };
+        return { success: false, error: 'SMS service is not configured' };
     }
 
     try {

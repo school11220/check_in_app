@@ -1,49 +1,22 @@
+import { dispatchJobs } from '@/lib/job-dispatch';
 import { NextRequest, NextResponse } from 'next/server';
-import { sendTicketEmail, TicketEmailData } from '@/lib/ticket-email';
+import { randomUUID } from 'node:crypto';
 import { getSession, hasEventAccess, hasRole, ORGANIZER_ROLES } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { enforceRateLimit } from '@/lib/rate-limit';
+import { queueTicketDelivery } from '@/lib/ticket-delivery';
 
 export async function POST(request: NextRequest) {
-  try {
-    const session = await getSession();
-    if (!session) return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
-    if (!hasRole(session.user.role, ORGANIZER_ROLES)) return NextResponse.json({ error: 'Organizer role required' }, { status: 403 });
-
-    const body: TicketEmailData = await request.json();
-
-    if (!body.to || !body.ticketId || !body.eventName || typeof body.to !== 'string' || typeof body.ticketId !== 'string' || typeof body.eventName !== 'string') {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
-    }
-    if (body.to.length > 254 || body.eventName.length > 300 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.to)) {
-      return NextResponse.json({ error: 'Invalid email payload' }, { status: 400 });
-    }
-
-    const rateLimited = await enforceRateLimit(request, 'email-send', { requests: 10, window: '1 m' }, session.user.id);
-    if (rateLimited) return rateLimited;
-
-    const ticket = await prisma.ticket.findUnique({ where: { id: body.ticketId }, select: { eventId: true, email: true } });
-    if (!ticket || !hasEventAccess(session, ticket.eventId)) {
-      return NextResponse.json({ error: 'Ticket not found or access denied' }, { status: 403 });
-    }
-    if (!ticket.email || ticket.email.trim().toLowerCase() !== body.to.trim().toLowerCase()) {
-      return NextResponse.json({ error: 'Recipient must match the ticket email' }, { status: 403 });
-    }
-
-    const result = await sendTicketEmail(body);
-
-    if (result.success) {
-      return NextResponse.json({
-        success: true,
-        message: 'Email sent successfully',
-        messageId: (result as any).messageId,
-      });
-    } else {
-      console.error('Email sending failed:', 'error' in result ? result.error : 'unknown provider error');
-      return NextResponse.json({ error: 'Failed to send email' }, { status: 502 });
-    }
-  } catch (error) {
-    console.error('Email error:', error);
-    return NextResponse.json({ error: 'Failed to send email' }, { status: 500 });
-  }
+  const session = await getSession();
+  if (!session) return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+  if (!hasRole(session.user.role, ORGANIZER_ROLES)) return NextResponse.json({ error: 'Organizer permission required' }, { status: 403 });
+  const limited = await enforceRateLimit(request, 'email-send', { requests: 10, window: '1 m' }, session.user.id); if (limited) return limited;
+  const body = await request.json();
+  if (typeof body.ticketId !== 'string') return NextResponse.json({ error: 'Ticket ID required' }, { status: 400 });
+  const ticket = await prisma.ticket.findUnique({ where: { id: body.ticketId } });
+  if (!ticket || !hasEventAccess(session, ticket.eventId)) return NextResponse.json({ error: 'Ticket access denied' }, { status: 403 });
+  if (!ticket.email || !['paid', 'partially_refunded'].includes(ticket.status)) return NextResponse.json({ error: 'A paid ticket with an email is required' }, { status: 409 });
+  await prisma.$transaction(tx => queueTicketDelivery(tx, ticket.id, ticket.eventId, `staff-resend:${randomUUID()}`));
+    dispatchJobs();
+  return NextResponse.json({ success: true, deliveryQueued: true, message: 'Delivery queued using the stored ticket details' }, { status: 202 });
 }

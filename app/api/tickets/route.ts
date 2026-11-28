@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { lockInventory, availableInventory, assertSalesOpen, HOLD_MS } from '@/lib/inventory';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@clerk/nextjs/server';
@@ -61,6 +63,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const registrationKey = req.headers.get('Idempotency-Key') || crypto.randomUUID();
+    if (!/^[A-Za-z0-9_-]{10,100}$/.test(registrationKey)) return NextResponse.json({ error: 'Invalid registration request key' }, { status: 400 });
+    const requestHash = createHash('sha256').update(JSON.stringify({ eventId: body.eventId, ticketTypeId: body.ticketTypeId || undefined, attendees, customAnswers: body.customAnswers })).digest('hex');
+    const cached = await prisma.registrationRequest.findUnique({ where: { key: registrationKey } });
+    if (cached) {
+      if (cached.requestHash !== requestHash) return NextResponse.json({ error: 'Request key was already used for different attendees' }, { status: 409 });
+      return NextResponse.json(cached.response);
+    }
     const event = await prisma.event.findUnique({
         where: { id: body.eventId },
         select: EVENT_SELECT,
@@ -143,36 +153,41 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const tickets = await prisma.$transaction(
-      attendees.map((attendee: any, attendeeIndex: number) => prisma.ticket.create({
-        data: {
-          id: crypto.randomUUID(),
-          name: String(attendee.name || '').trim(),
-          email: attendee.email || body.email || null,
-          phone: attendee.phone || body.phone || null,
-          userId: userId || null,
-          eventId: body.eventId,
-          ticketTypeId: ticketType?.id || null,
-          status: 'pending',
-          customAnswers: validatedAttendees[attendeeIndex].answerResult.answers,
-          updatedAt: new Date(),
-        },
-      }))
-    );
-
-    const ticketIds = tickets.map((ticket) => ticket.id);
-
-    return NextResponse.json({
-      ticketId: ticketIds[0], // Primary ticket ID for backwards compatibility
-      ticketIds, // All ticket IDs for multi-ticket
-      quantity: ticketIds.length,
-      eventName,
-      price: eventPrice,
-      totalPrice: eventPrice * ticketIds.length,
-      ticketType: ticketType ? { id: ticketType.id, name: ticketType.name } : null,
+    const result = await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT true AS locked FROM pg_advisory_xact_lock(hashtext(${`registration:${registrationKey}`}))`;
+      const previous = await tx.registrationRequest.findUnique({ where: { key: registrationKey } });
+      if (previous) {
+        if (previous.requestHash !== requestHash) throw Object.assign(new Error('Request key was already used for different attendees'), { status: 409 });
+        return previous.response;
+      }
+      await lockInventory(tx, event.id);
+      const liveEvent = await tx.event.findUniqueOrThrow({ where: { id: event.id } });
+      const config = await tx.siteConfig.findUnique({ where: { id: 'default' } });
+      assertSalesOpen(liveEvent, config?.settings);
+      if (await availableInventory(tx, event.id, liveEvent.capacity) < quantity) throw Object.assign(new Error('Not enough unreserved tickets remain'), { status: 409 });
+      if (ticketType) {
+        const liveType = await tx.ticketType.findUniqueOrThrow({ where: { id: ticketType.id } });
+        quoteTicketType(liveType, quantity, await availableInventory(tx, event.id, liveEvent.capacity));
+        if (await availableInventory(tx, event.id, liveType.capacity, [], liveType.id) < quantity) throw Object.assign(new Error('This ticket type is reserved or sold out'), { status: 409 });
+      }
+      const holdExpiresAt = new Date(Date.now() + HOLD_MS);
+      const tickets = [];
+      for (const [index, attendee] of attendees.entries()) tickets.push(await tx.ticket.create({ data: {
+        id: crypto.randomUUID(), name: String(attendee.name).trim(), email: attendee.email || body.email || null,
+        phone: attendee.phone || body.phone || null, userId: userId || null, eventId: event.id,
+        ticketTypeId: ticketType?.id || null, status: 'pending', holdExpiresAt,
+        customAnswers: validatedAttendees[index].answerResult.answers, updatedAt: new Date(),
+      } }));
+      const response = { ticketId: tickets[0].id, ticketIds: tickets.map(ticket => ticket.id), quantity,
+        eventName, price: eventPrice, totalPrice: eventPrice * quantity, holdExpiresAt: holdExpiresAt.toISOString(),
+        ticketType: ticketType ? { id: ticketType.id, name: ticketType.name } : null };
+      await tx.registrationRequest.create({ data: { key: registrationKey, requestHash, response } });
+      return response;
     });
+    return NextResponse.json(result);
   } catch (error) {
     console.error('Error creating ticket(s):', error);
+    if (error && typeof error === 'object' && 'status' in error) return NextResponse.json({ error: error instanceof Error ? error.message : 'Registration rejected' }, { status: Number(error.status) });
     return NextResponse.json(
       { error: 'Failed to create ticket(s)' },
       { status: 500 }

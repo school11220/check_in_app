@@ -1,3 +1,4 @@
+import { patchSiteSettings } from '@/lib/site-settings';
 import { NextRequest, NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
@@ -31,18 +32,7 @@ async function readSettings() {
 
 async function writeSettings(settings: SiteSettings) {
   const jsonSettings = settings as Prisma.InputJsonObject;
-  await prisma.siteConfig.upsert({
-    where: { id: 'default' },
-    create: {
-      id: 'default',
-      settings: jsonSettings,
-      updatedAt: new Date(),
-    },
-    update: {
-      settings: jsonSettings,
-      updatedAt: new Date(),
-    },
-  });
+  await patchSiteSettings({ sessionTimeSlotsByEvent: settings.sessionTimeSlotsByEvent });
 }
 
 async function requireEventAccess(eventId: string) {

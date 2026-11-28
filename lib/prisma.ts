@@ -9,13 +9,10 @@ declare global {
 const prismaClientSingleton = () => {
   const url = process.env.POSTGRES_PRISMA_URL || process.env.DATABASE_URL;
 
-  if (!url) {
-    console.error('WARNING: No database URL found. Database operations will fail.');
-    // Return a PrismaClient anyway - it will fail on actual queries
-    // This allows the build to succeed but runtime queries will error
-  }
+  if (!url) throw new Error('Database persistence is not configured');
 
   return new PrismaClient({
+    datasourceUrl: url,
     log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
   });
 };

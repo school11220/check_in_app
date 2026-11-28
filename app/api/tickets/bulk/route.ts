@@ -1,3 +1,5 @@
+import { queueTicketDelivery } from '@/lib/ticket-delivery';
+import { randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getSession, hasEventAccess, hasRole, ORGANIZER_ROLES } from '@/lib/auth';
@@ -73,79 +75,15 @@ export const POST = respond(
                         results.push({ id: t.id, ok: false, error: 'Ticket is not paid' });
                         continue;
                     }
-                    if (!isEmailConfigured()) {
-                        results.push({ id: t.id, ok: false, error: 'Email not configured' });
-                        continue;
-                    }
-
-                    // Generate PDF + QR, send email, log delivery. Keep it best-effort
-                    // per ticket so one failure doesn't block the rest.
-                    try {
-                        const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || '';
-                        const qrPayload = JSON.stringify({ ticketId: t.id, token: t.token });
-                        const qrCode = await generateQRCodeBase64(qrPayload);
-                        const pdfBase64 = await generateTicketPDF({
-                            ticketId: t.id,
-                            token: t.token || '',
-                            attendeeName: t.name,
-                            eventName: t.Event?.name || 'Event',
-                            eventDate: t.Event?.date ? new Date(t.Event.date).toLocaleDateString() : '',
-                            venue: t.Event?.venue || '',
-                            amountPaid: 0,
-                            transactionId: '',
-                            orderId: '',
-                            paymentDate: '',
-                            qrCode,
-                        } as any).catch(() => null);
-
-                        const ticketUrl = `${baseUrl}/ticket/${t.id}${t.token ? `?token=${encodeURIComponent(t.token)}` : ''}`;
-                        await sendTransactionalEmail({
-                            to: t.email,
-                            subject: `Your ticket for ${t.Event?.name || 'the event'}`,
-                            htmlContent: `<p>Hi ${t.name},</p><p>Here is your ticket for <b>${t.Event?.name || 'the event'}</b>. View it here: <a href="${ticketUrl}">${ticketUrl}</a></p>`,
-                            textContent: `Hi ${t.name}, view your ticket: ${ticketUrl}`,
-                            attachments: pdfBase64
-                                ? [
-                                    {
-                                        filename: `ticket-${t.id.slice(-8)}.pdf`,
-                                        content: pdfBase64,
-                                    },
-                                ]
-                                : undefined,
-                        });
-
-                        await prisma.ticketDeliveryLog.create({
-                            data: {
-                                ticketId: t.id,
-                                channel: 'email',
-                                recipient: t.email,
-                                success: true,
-                            },
-                        });
-
-                        results.push({ id: t.id, ok: true });
-                    } catch (err) {
-                        await prisma.ticketDeliveryLog.create({
-                            data: {
-                                ticketId: t.id,
-                                channel: 'email',
-                                recipient: t.email,
-                                success: false,
-                                error: String((err as Error).message || err).slice(0, 500),
-                            },
-                        });
-                        results.push({ id: t.id, ok: false, error: (err as Error).message || 'Send failed' });
-                    }
+                    await prisma.$transaction(tx => queueTicketDelivery(tx, t.id, t.eventId, `bulk-resend:${randomUUID()}`));
+                    results.push({ id: t.id, ok: true });
                 } else if (action === 'cancel') {
                     if (t.status !== 'pending') {
                         results.push({ id: t.id, ok: false, error: 'Only pending tickets can be cancelled' });
                         continue;
                     }
-                    await prisma.ticket.update({
-                        where: { id: t.id },
-                        data: { status: 'cancelled' },
-                    });
-                    results.push({ id: t.id, ok: true });
+                    const changed = await prisma.ticket.updateMany({ where: { id: t.id, status: 'pending', checkedIn: false }, data: { status: 'cancelled', cancelledAt: new Date(), holdExpiresAt: null } });
+                    results.push({ id: t.id, ok: changed.count === 1, ...(changed.count === 1 ? {} : { error: 'Ticket changed during cancellation' }) });
                 } else if (action === 'check_in') {
                     if (t.checkedIn) {
                         results.push({ id: t.id, ok: false, error: 'Already checked in' });
@@ -162,7 +100,7 @@ export const POST = respond(
                     const checkedInAt = new Date();
                     const updated = await prisma.$transaction(async (tx) => {
                         const result = await tx.ticket.updateMany({
-                            where: { id: t.id, checkedIn: false, status: { in: ['paid', 'partially_refunded'] } },
+                            where: { id: t.id, checkedIn: false, refundPending: false, status: { in: ['paid', 'partially_refunded'] } },
                             data: { checkedIn: true, checkedInAt, checkedInBy: session.user.id },
                         });
                         if (result.count !== 1) return false;

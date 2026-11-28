@@ -1,3 +1,4 @@
+import { patchSiteSettings } from '@/lib/site-settings';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { CHECKIN_ROLES, getSession, hasEventAccess, hasRole } from '@/lib/auth';
@@ -46,10 +47,6 @@ export async function PATCH(request: NextRequest) {
     body.organizerApproved ? ids.add(eventId) : ids.delete(eventId);
     next.organizerApprovedEventIds = Array.from(ids);
   }
-  await prisma.siteConfig.upsert({
-    where: { id: 'default' },
-    create: { id: 'default', settings: { ...existingSettings, checkInPolicy: next } },
-    update: { settings: { ...existingSettings, checkInPolicy: next } },
-  });
+  await patchSiteSettings({ checkInPolicy: next });
   return NextResponse.json({ ...DEFAULT_CHECKIN_POLICY, ...next });
 }

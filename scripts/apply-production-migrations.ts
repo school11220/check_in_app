@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Client } from 'pg';
 
-const migrations = ['20260913120000_reliable_operations', '20261128090000_payment_settlements'];
+const migrations = ['20260913120000_reliable_operations', '20261128090000_payment_settlements', '20261128140000_reliable_checkout'];
 const markerTable = '_codex_release_migrations';
 
 function pooledConnectionString() {

@@ -3,6 +3,7 @@ import { clerkClient } from '@clerk/nextjs/server';
 import { getCurrentClerkRole, normalizeLegacyRole } from '@/lib/clerk-roles';
 import { paginationMeta, parsePagination } from '@/lib/pagination';
 import { upsertUserFromClerk } from '@/lib/user-sync';
+import { resolveAppAccess } from '@/lib/app-access';
 import { prisma } from '@/lib/prisma';
 
 // POST: Create a new user in Clerk with role
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Email and role are required' }, { status: 400 });
         }
         const appRole = normalizeLegacyRole(role);
-        if (appRole === 'UNAUTHORIZED') {
+        if (appRole === 'UNAUTHORIZED' && role !== 'UNAUTHORIZED') {
             return NextResponse.json({ error: 'Invalid role' }, { status: 400 });
         }
 
@@ -88,12 +89,14 @@ export async function GET(request: Request) {
 
         const users = await client.users.getUserList({ limit: pageSize, offset: skip, ...(q ? { query: q } : {}) });
 
+        const stored = await prisma.user.findMany({ where: { id: { in: users.data.map(user => user.id) } }, select: { id: true, role: true, assignedEventIds: true, isActive: true } });
+        const storedById = new Map(stored.map(user => [user.id, user]));
         const formattedUsers = users.data.map(user => ({
             id: user.id,
             email: user.emailAddresses[0]?.emailAddress || '',
             name: `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Unknown',
-            role: normalizeLegacyRole(user.publicMetadata?.role),
-            assignedEventIds: (user.publicMetadata?.assignedEventIds as string[]) || [],
+            role: user.banned || user.locked ? 'UNAUTHORIZED' : resolveAppAccess(user.publicMetadata, storedById.get(user.id) || null).role,
+            assignedEventIds: resolveAppAccess(user.publicMetadata, storedById.get(user.id) || null).assignedEventIds,
             createdAt: user.createdAt
             , lastActiveAt: user.lastActiveAt ? new Date(user.lastActiveAt).toISOString() : null
             , lastSignInAt: user.lastSignInAt ? new Date(user.lastSignInAt).toISOString() : null

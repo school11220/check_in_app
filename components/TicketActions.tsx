@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useToast } from './Toaster';
 
 interface TicketActionsProps {
@@ -21,9 +21,13 @@ export default function TicketActions({
     onActionComplete,
 }: TicketActionsProps) {
     const { showToast } = useToast();
+    const refundKey = useRef({ signature: '', key: '' });
     const [showTransferModal, setShowTransferModal] = useState(false);
     const [showRefundModal, setShowRefundModal] = useState(false);
     const [showCancelModal, setShowCancelModal] = useState(false);
+    const [refunds, setRefunds] = useState<Array<{ id: string; status: string; amount: number }>>([]);
+    const refreshRefunds = useCallback(() => { fetch(`/api/tickets/refund?ticketId=${encodeURIComponent(ticketId)}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : []).then(setRefunds).catch(() => {}); }, [ticketId]);
+    useEffect(() => { refreshRefunds(); const timer = window.setInterval(refreshRefunds, 15000); return () => window.clearInterval(timer); }, [refreshRefunds]);
     const [loading, setLoading] = useState(false);
     const [transferData, setTransferData] = useState({ name: '', email: '', phone: '' });
     const [refundData, setRefundData] = useState({ type: 'full', amount: '', reason: '' });
@@ -32,9 +36,11 @@ export default function TicketActions({
     const handleRefund = async () => {
         setLoading(true);
         try {
+            const signature = JSON.stringify({ ticketId, ...refundData });
+            if (refundKey.current.signature !== signature) refundKey.current = { signature, key: crypto.randomUUID() };
             const res = await fetch('/api/tickets/refund', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'Idempotency-Key': refundKey.current.key },
                 body: JSON.stringify({
                     ticketId,
                     refundType: refundData.type,
@@ -45,11 +51,13 @@ export default function TicketActions({
             const data = await res.json();
 
             if (res.ok) {
-                showToast('Ticket refunded successfully', 'success');
+                showToast(data.message || 'Refund requested. Awaiting provider confirmation.', 'success');
+                refreshRefunds();
                 setShowRefundModal(false);
                 setRefundData({ type: 'full', amount: '', reason: '' });
                 onActionComplete?.();
             } else {
+                if (data.status === 'failed') refundKey.current = { signature: '', key: '' };
                 showToast(data.error || 'Refund failed', 'error');
             }
         } catch (err) {
@@ -119,12 +127,14 @@ export default function TicketActions({
     };
 
     const isPaidLike = ticketStatus === 'paid' || ticketStatus === 'partially_refunded';
-    const canRefund = isPaidLike && !isCheckedIn;
-    const canTransfer = isPaidLike && !isCheckedIn;
+    const refundPending = refunds.some(refund => ['requested', 'pending'].includes(refund.status));
+    const canRefund = isPaidLike && !isCheckedIn && !refundPending;
+    const canTransfer = isPaidLike && !isCheckedIn && !refundPending;
     const canCancel = ticketStatus === 'pending' && !isCheckedIn;
 
     return (
         <>
+            {refunds.length > 0 && <div className="my-3 rounded-xl border p-3 text-sm" role="status">{refunds.map(refund => <p key={refund.id}>Refund ₹{(refund.amount / 100).toFixed(2)}: {refund.status}</p>)}</div>}
             <div className="flex gap-2">
                 {canTransfer && (
                     <button

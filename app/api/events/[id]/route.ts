@@ -1,3 +1,4 @@
+import { lockInventory, assertCapacity } from '@/lib/inventory';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { calculateDynamicPrice } from '@/lib/pricing';
@@ -58,6 +59,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
             currentPrice,
         });
     } catch (error) {
+        if (error && typeof error === 'object' && 'status' in error) return NextResponse.json({ error: error instanceof Error ? error.message : 'Event update rejected' }, { status: Number(error.status) });
         console.error('Failed to fetch event:', error);
         return NextResponse.json({ error: 'Failed to fetch event' }, { status: 500 });
     }
@@ -121,9 +123,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
             updateData.registrationFields = parsedRegistrationFields.fields;
         }
 
-        const event = await prisma.event.update({
-            where: { id },
-            data: updateData,
+        const event = await prisma.$transaction(async tx => {
+            await lockInventory(tx, id);
+            if (updateData.capacity !== undefined) await assertCapacity(tx, id, updateData.capacity);
+            return tx.event.update({ where: { id }, data: updateData });
         });
 
         // Log event update
@@ -139,6 +142,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
         return NextResponse.json(event);
     } catch (error) {
+        if (error && typeof error === 'object' && 'status' in error) return NextResponse.json({ error: error instanceof Error ? error.message : 'Event update rejected' }, { status: Number(error.status) });
         console.error('Failed to update event:', error);
         return NextResponse.json({ error: 'Failed to update event' }, { status: 500 });
     }
@@ -171,6 +175,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
         return NextResponse.json({ success: true });
     } catch (error) {
+        if (error && typeof error === 'object' && 'status' in error) return NextResponse.json({ error: error instanceof Error ? error.message : 'Event update rejected' }, { status: Number(error.status) });
         console.error('Failed to delete event:', error);
         return NextResponse.json({ error: 'Failed to delete event' }, { status: 500 });
     }

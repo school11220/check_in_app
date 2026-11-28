@@ -1,3 +1,4 @@
+import { lockInventory, assertCapacity } from '@/lib/inventory';
 import { randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -30,6 +31,6 @@ export const PATCH = respond(async (request: NextRequest) => {
   const existing = await prisma.ticketType.findUnique({ where: { id: body.id } }); if (!existing) throw badRequest('Ticket type not found');
   if (body.capacity < existing.soldCount) throw badRequest('Capacity cannot be lower than tickets already sold');
   const { id, ...data } = body;
-  const item = await prisma.ticketType.update({ where: { id }, data });
+  const item = await prisma.$transaction(async tx => { await lockInventory(tx, existing.eventId); await assertCapacity(tx, existing.eventId, body.capacity, existing.id); return tx.ticketType.update({ where: { id }, data }); });
   return NextResponse.json({ success: true, item });
 }, { auth: 'admin' });

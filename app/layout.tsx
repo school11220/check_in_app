@@ -101,15 +101,12 @@ export default function RootLayout({
             fontFamily: 'var(--font-inter), system-ui, sans-serif',
           }}
         >
-          <AppProvider>
-
-            <ToastProvider>
-              <div className="relative z-10">
-                {children}
-              </div>
+          <ToastProvider>
+            <AppProvider>
+              <div className="relative z-10">{children}</div>
               <InstallPrompt />
-            </ToastProvider>
-          </AppProvider>
+            </AppProvider>
+          </ToastProvider>
 
           {/* Service Worker Registration */}
           <script

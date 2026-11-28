@@ -2,6 +2,7 @@
 import { sendTransactionalEmail, isEmailConfigured } from '@/lib/email';
 import { generateTicketPDF } from '@/lib/pdf-generator';
 import { generateQRCodeBase64 } from '@/lib/qr-generator';
+import { escapeHtml } from '@/lib/sanitize-html';
 import { CertificateTemplate } from '@prisma/client';
 
 export interface TicketEmailData {
@@ -148,15 +149,15 @@ export async function sendTicketEmail(data: TicketEmailData) {
                 <!-- Content -->
                 <tr>
                   <td style="padding: 30px; color: ${s.textColor}; font-size: 16px; line-height: 1.6;">
-                    <h2 style="margin-top:0;">Hi ${attendeeName},</h2>
-                    <p>Thank you for your purchase. Here is your ticket for <strong>${eventName}</strong>.</p>
+                    <h2 style="margin-top:0;">Hi ${escapeHtml(attendeeName)},</h2>
+                    <p>Thank you for your purchase. Here is your ticket for <strong>${escapeHtml(eventName)}</strong>.</p>
 
                     <div style="background-color: rgba(255,255,255,0.05); padding: 20px; border-radius: 8px; margin: 20px 0;">
                       <p style="margin:5px 0; font-size:14px; color:#888;">DATE & TIME</p>
                       <p style="margin:0 0 15px 0; font-weight:bold;">${formattedEventDate}</p>
                       
                       <p style="margin:5px 0; font-size:14px; color:#888;">VENUE</p>
-                      <p style="margin:0; font-weight:bold;">${venue || 'TBA'}</p>
+                      <p style="margin:0; font-weight:bold;">${escapeHtml(venue || 'TBA')}</p>
                     </div>
 
                      <div style="text-align: center; margin: 30px 0; padding: 20px; background-color: #ffffff; border-radius: 12px; color: #000;">
@@ -176,7 +177,7 @@ export async function sendTicketEmail(data: TicketEmailData) {
                      <table width="100%" cellpadding="0" cellspacing="0" style="background-color: rgba(255,255,255,0.03); border-radius: 12px; border: 1px solid #333;">
                        <tr>
                           <td style="padding: 15px; text-align:center;">
-                              <p style="margin:0; font-size:12px; color:#888;">Total Paid: ₹${((amountPaid || 0) / 100).toFixed(2)} • Txn: ${transactionId}</p>
+                              <p style="margin:0; font-size:12px; color:#888;">Total Paid: ₹${((amountPaid || 0) / 100).toFixed(2)} • Txn: ${escapeHtml(transactionId)}</p>
                           </td>
                        </tr>
                      </table>
@@ -302,9 +303,9 @@ export async function sendCertificateEmail(data: TicketEmailData & { certificate
     <html>
       <body style="font-family: sans-serif; background-color: #f4f4f4; padding: 20px;">
         <div style="max-width: 600px; margin: 0 auto; background: #ffffff; padding: 30px; border-radius: 8px; text-align: center;">
-          <h2 style="color: #333;">Congratulations, ${attendeeName}!</h2>
+          <h2 style="color: #333;">Congratulations, ${escapeHtml(attendeeName)}!</h2>
           <p style="color: #555; font-size: 16px;">
-            Thank you for participating in <strong>${eventName}</strong>.
+            Thank you for participating in <strong>${escapeHtml(eventName)}</strong>.
           </p>
           <p style="color: #555;">
             We are pleased to present you with this Certificate of Participation.
