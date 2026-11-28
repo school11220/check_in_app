@@ -1,3 +1,4 @@
+import { enforceRateLimit } from '@/lib/rate-limit';
 import { NextRequest, NextResponse } from 'next/server';
 import { clerkClient } from '@clerk/nextjs/server';
 import { getCurrentClerkRole } from '@/lib/clerk-roles';
@@ -45,6 +46,8 @@ export const POST = respond(async (request: NextRequest) => {
   const { userId, role } = await getCurrentClerkRole();
   if (!userId) throw unauthorized();
   if (role !== 'ADMIN') throw forbidden();
+  const limited = await enforceRateLimit(request, 'invitation-resend', { requests: 10, window: '1 m' }, userId);
+  if (limited) return limited;
   const body = await request.json().catch(() => null) as { invitationId?: string } | null;
   if (!body?.invitationId) throw badRequest('Invitation ID is required');
   const client = await clerkClient();

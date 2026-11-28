@@ -1,3 +1,4 @@
+import { enforceRateLimit } from '@/lib/rate-limit';
 import { NextResponse } from 'next/server';
 import { clerkClient } from '@clerk/nextjs/server';
 import { getCurrentClerkRole, normalizeLegacyRole } from '@/lib/clerk-roles';
@@ -21,11 +22,13 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Only admins can create users' }, { status: 403 });
         }
 
+        const limited = await enforceRateLimit(request, 'staff-invitation', { requests: 10, window: '1 m' }, userId);
+        if (limited) return limited;
         const body = await request.json();
         const { email, name, role, assignedEventIds } = body;
         const expiresInDays = Math.min(30, Math.max(1, Number(body.expiresInDays || 7)));
 
-        if (!email || !role) {
+        if (typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof role !== 'string' || (assignedEventIds != null && (!Array.isArray(assignedEventIds) || assignedEventIds.length > 100 || assignedEventIds.some((id: unknown) => typeof id !== 'string' || id.length > 200)))) {
             return NextResponse.json({ error: 'Email and role are required' }, { status: 400 });
         }
         const appRole = normalizeLegacyRole(role);

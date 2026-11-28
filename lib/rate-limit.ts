@@ -81,7 +81,7 @@ function localLimit(key: string, config: LimitConfig) {
   };
 }
 
-function getClientIp(request: NextRequest): string {
+function getClientIp(request: Pick<NextRequest, 'headers'>): string {
   const forwarded = request.headers.get('x-forwarded-for');
   if (forwarded) {
     const first = forwarded.split(',')[0]?.trim();
@@ -95,7 +95,7 @@ function getClientIp(request: NextRequest): string {
 }
 
 export async function enforceRateLimit(
-  request: NextRequest,
+  request: Pick<NextRequest, 'headers'>,
   keyPrefix: string,
   config: LimitConfig,
   userId?: string | null
