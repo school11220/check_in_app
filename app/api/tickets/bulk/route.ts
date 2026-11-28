@@ -1,3 +1,4 @@
+import { dispatchJobs } from '@/lib/job-dispatch';
 import { queueTicketDelivery } from '@/lib/ticket-delivery';
 import { randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
@@ -129,6 +130,7 @@ export const POST = respond(
         }
 
         const okCount = results.filter((r) => r.ok).length;
+        if (action === 'resend') dispatchJobs();
         return NextResponse.json({
             action,
             total: results.length,

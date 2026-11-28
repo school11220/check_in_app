@@ -111,4 +111,3 @@ CREATE UNIQUE INDEX "SurveyResponse_ticketId_key" ON "SurveyResponse"("ticketId"
 
 -- CreateIndex
 CREATE INDEX "Ticket_eventId_status_holdExpiresAt_idx" ON "Ticket"("eventId", "status", "holdExpiresAt");
-
